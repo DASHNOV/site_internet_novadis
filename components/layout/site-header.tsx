@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useSiteContent } from "@/components/content-provider";
+import { headerLinks, parentGroupUrl } from "@/data/pages";
 
 export function SiteHeader() {
   const { mediaLibrary, navItems, headerCopy } = useSiteContent();
@@ -40,7 +41,7 @@ export function SiteHeader() {
               className="h-6 w-auto object-contain transition group-hover:opacity-80 lg:h-7"
               src={mediaLibrary.logo}
             />
-            <div className="hidden border-l border-hairline-strong pl-3 xl:block">
+            <div className="hidden border-l border-hairline-strong pl-3 2xl:block">
               <p className="text-xs font-medium text-muted-strong">{headerCopy.tagline}</p>
             </div>
           </Link>
@@ -52,7 +53,7 @@ export function SiteHeader() {
               const link = (
                 <Link
                   className={cn(
-                    "relative flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition",
+                    "relative flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition",
                     active
                       ? "text-primary-strong"
                       : "text-foreground hover:text-primary-strong",
@@ -95,6 +96,12 @@ export function SiteHeader() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <a className="hidden xl:block" href={parentGroupUrl} rel="noopener noreferrer" target="_blank">
+              <Button size="default" variant="outline">
+                {headerLinks.groupCta}
+                <ArrowUpRight className="cta-arrow h-4 w-4" />
+              </Button>
+            </a>
             <Link className="hidden sm:block" href="/contact">
               <Button size="default" variant="primary">
                 {headerCopy.contactCta}
@@ -156,6 +163,12 @@ export function SiteHeader() {
                   <ArrowUpRight className="cta-arrow h-4 w-4" />
                 </Button>
               </Link>
+              <a href={parentGroupUrl} rel="noopener noreferrer" target="_blank">
+                <Button className="w-full" size="lg" variant="outline">
+                  {headerLinks.groupCta}
+                  <ArrowUpRight className="cta-arrow h-4 w-4" />
+                </Button>
+              </a>
             </div>
           </nav>
         )}

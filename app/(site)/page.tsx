@@ -16,7 +16,8 @@ import { Button } from "@/components/ui/button";
 import { IconBadge } from "@/components/ui/icon-badge";
 import { NumberBadge } from "@/components/ui/number-badge";
 import { AccentTitle } from "@/components/ui/split-title";
-import { homeLinks, parentGroupUrl } from "@/data/pages";
+import { homeLinks } from "@/data/pages";
+import { cn } from "@/lib/utils";
 
 export default async function HomePage() {
   const { solutions, getSolution, industries, processSteps, differentiators, challenges, regulatoryTopics, pillars, heroFilm, heroTechnologies, architecturePoints, featuredReferences, uiLabels, homePage } = await getSiteContent();
@@ -64,12 +65,6 @@ export default async function HomePage() {
                   <ArrowUpRight className="cta-arrow h-4 w-4" />
                 </Button>
               </Link>
-              <a href={parentGroupUrl} rel="noopener noreferrer" target="_blank">
-                <Button className="w-full sm:w-auto" size="lg" variant="inverse">
-                  {homeLinks.groupCta}
-                  <ArrowUpRight className="cta-arrow h-4 w-4" />
-                </Button>
-              </a>
               <Link href="/solutions">
                 <Button className="w-full sm:w-auto" size="lg" variant="outline-night">
                   {hero.secondaryCta}
@@ -156,8 +151,18 @@ export default async function HomePage() {
             title={<AccentTitle title={challengesCopy.title} />}
           />
           <ul className="mt-12 grid border-l border-t border-hairline md:grid-cols-2 xl:grid-cols-3">
-            {challenges.map((challenge) => (
-              <li className="border-b border-r border-hairline" key={challenge.slug}>
+            {challenges.map((challenge, index) => (
+              <li
+                className={cn(
+                  "border-b border-r border-hairline",
+                  // Le dernier enjeu d'une rangée incomplète s'étire pour ne pas laisser de case vide.
+                  index === challenges.length - 1 && [
+                    challenges.length % 2 === 1 && "md:col-span-2",
+                    ["xl:col-span-1", "xl:col-span-3", "xl:col-span-2"][challenges.length % 3],
+                  ],
+                )}
+                key={challenge.slug}
+              >
                 <Link
                   className="group flex h-full flex-col bg-surface p-7 transition-colors duration-150 hover:bg-background-soft sm:p-8"
                   href={challenge.href}
@@ -297,7 +302,7 @@ export default async function HomePage() {
             description={compliance.description}
             title={compliance.title}
           />
-          <div className="mt-12 grid gap-5 lg:grid-cols-2">
+          <div className={cn("mt-12 grid gap-5", regulatoryTopics.length > 1 && "lg:grid-cols-2")}>
             {regulatoryTopics.map((topic, index) => (
               <Reveal className="h-full" delay={index * 0.06} key={topic.slug}>
                 <Link

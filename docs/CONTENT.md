@@ -5,6 +5,27 @@
 
 ---
 
+## Réunion site internet (02/12/2026)
+
+> Décisions de la réunion, reportées dans le code et dans le CMS. Les mentions plus bas qui
+> les contredisent (5,3 M m², biométrie) sont caduques.
+
+```
+Chiffres clés     : « 5,3 M m² · Surface protégée » devient « 91 % · Conformité RGPD ·
+                    Protection des données » ; meta /about : « 91 % de conformité RGPD »
+                    (source du chiffre à confirmer)
+Biométrie         : toutes les mentions retirées — enjeu « Déployer la biométrie dans le cadre
+                    CNIL », thème « Biométrie & CNIL » de la conformité, secteur Sites sensibles,
+                    Amadeus, Intégrations tierces (produit « LPR · IoT · Sans fil », capacité
+                    « Lecture de plaques (LPR) »), roue des solutions, À propos (« de
+                    l'informatique embarquée à l'analyse d'image »)
+CNIL              : rôle « Protection des données » ; badge « CNIL · RGPD »
+Groupe Sucheme    : le lien quitte le hero pour la barre de navigation, à côté de « Prendre contact »
+Paragraphes       : justifiés
+```
+
+---
+
 ## Corrections après vérification sur le SharePoint (16/11/2026)
 
 > Écarts entre le site et les documents internes Novadis, validés par l'équipe pour correction.

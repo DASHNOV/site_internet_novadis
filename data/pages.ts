@@ -112,10 +112,13 @@ export const homePage = {
   },
 };
 
-// Boutons de l'accueil hors CMS : les ajouter au global « Accueil » demanderait une migration de la base.
+// Boutons hors CMS : les ajouter aux globals « Accueil » ou « Commun » demanderait une migration de la base.
 export const homeLinks = {
-  groupCta: "Groupe Sucheme",
   certificationsCta: "Nos certifications",
+};
+
+export const headerLinks = {
+  groupCta: "Groupe Sucheme",
 };
 
 export const solutionsPage = {
@@ -222,7 +225,7 @@ export const aboutPage = {
   spectrum: {
     title: "Un spectre complet, pensé pour la convergence",
     description:
-      "De la supervision à la protection périmétrique, de l'informatique embarquée à la biométrie — Novadis couvre l'ensemble des disciplines qui constituent un système de sûreté global et cohérent.",
+      "De la supervision à la protection périmétrique, de l'informatique embarquée à l'analyse d'image — Novadis couvre l'ensemble des disciplines qui constituent un système de sûreté global et cohérent.",
     schemaAlt: "Schéma des solutions globales de sûreté Novadis",
   },
   members: {

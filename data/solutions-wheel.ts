@@ -6,7 +6,6 @@ import {
   Database,
   Eye,
   Fence,
-  Fingerprint,
   GraduationCap,
   IdCard,
   KeyRound,
@@ -45,7 +44,6 @@ export const wheelDisciplines: WheelDiscipline[] = [
   { label: "Protection périmétrique", icon: Fence, slug: "protection-perimetrique" },
   { label: "Lecture de plaques", icon: Car, slug: "ai-video-analytics" },
   { label: "Sans fil", icon: Wifi, slug: "it-infrastructure" },
-  { label: "Biométrie", icon: Fingerprint, slug: "access-control" },
 ];
 
 // Angles in degrees, clockwise from the top.

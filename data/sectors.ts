@@ -104,7 +104,7 @@ export const sectors: Sector[] = [
       {
         title: "Joaillerie de prestige",
         body:
-          "Hypervision, biométrie, intrusion et vidéosurveillance réunies pour un site à très forte valeur.",
+          "Hypervision, intrusion et vidéosurveillance réunies pour un site à très forte valeur.",
       },
     ],
   },

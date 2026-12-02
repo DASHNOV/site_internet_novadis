@@ -104,6 +104,14 @@ main {
   z-index: 1;
 }
 
+/* Dans une couche : les utilitaires text-center / text-left gardent la main sur les blocs centrés. */
+@layer base {
+  main p {
+    text-align: justify;
+    hyphens: auto;
+  }
+}
+
 .font-display,
 .section-title {
   font-stretch: 87.5%;

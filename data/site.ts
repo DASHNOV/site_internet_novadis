@@ -4,7 +4,6 @@ import {
   Building2,
   Cpu,
   Factory,
-  Fingerprint,
   Gauge,
   MonitorPlay,
   Network,
@@ -68,7 +67,7 @@ export type Industry = {
 export const siteMetrics: Metric[] = [
   { value: "100+", label: "Clients", caption: "Grands comptes, installateurs et mainteneurs" },
   { value: "Or", label: "EcoVadis 2026", caption: "Performance RSE" },
-  { value: "5,3 M m²", label: "Surface protégée", caption: "Sites en exploitation" },
+  { value: "91 %", label: "Conformité RGPD", caption: "Protection des données" },
   { value: "20+", label: "Années d'expertise", caption: "Sûreté & convergence" },
 ];
 
@@ -87,7 +86,6 @@ export const mediaLibrary = {
   presentVideoPoster: "/novadis/images/stock/salle-supervision-poster.webp",
   // Banque d'images libres de droit — sources et licences dans docs/CONTENT.md
   stockControlRoom: "/novadis/images/stock/salle-supervision.webp",
-  stockBiometrics: "/novadis/images/stock/biometrie-empreinte.webp",
   stockCamera: "/novadis/images/stock/camera-videosurveillance.webp",
   stockCameraMast: "/novadis/images/stock/mat-cameras.webp",
   stockAccessKeypad: "/novadis/images/stock/clavier-acces.webp",
@@ -186,7 +184,7 @@ export const solutions: Solution[] = [
     title: "Contrôle d'accès — Amadeus",
     shortTitle: "Contrôle d'accès",
     product: "Amadeus",
-    icon: Fingerprint,
+    icon: KeyRound,
     summary:
       "Plateforme exclusive Amadeus : gestion temps réel des événements, architecture ouverte, lecture de badge selon les recommandations ANSSI.",
     intro:
@@ -194,7 +192,7 @@ export const solutions: Solution[] = [
     problem:
       "À mesure que l'organisation grandit, les droits d'accès, badges et zones sécurisées deviennent difficiles à piloter de façon homogène et auditable.",
     solution:
-      "Amadeus unifie porteurs, badges, biométrie, horaires, visiteurs et zones restreintes dans un même modèle d'exploitation, avec intelligence distribuée et une lecture de badge alignée sur les recommandations ANSSI.",
+      "Amadeus unifie porteurs, badges, horaires, visiteurs et zones restreintes dans un même modèle d'exploitation, avec intelligence distribuée et une lecture de badge alignée sur les recommandations ANSSI.",
     benefits: [
       "Architecture ouverte et API",
       "Intelligence distribuée",
@@ -375,16 +373,16 @@ export const solutions: Solution[] = [
     slug: "smart-integrations",
     title: "Intégrations tierces",
     shortTitle: "Intégrations",
-    product: "Biométrie · LPR · IoT · Sans fil",
+    product: "LPR · IoT · Sans fil",
     icon: Blocks,
     summary:
-      "Biométrie, LPR, IoT, armoires à clés et protection périmétrique connectés sans verrouillage.",
+      "LPR, IoT, armoires à clés et protection périmétrique connectés sans verrouillage.",
     intro:
       "La qualité d'intégration détermine si une plateforme de sûreté devient un vrai système d'exploitation du site ou une juxtaposition d'outils.",
     problem:
       "Les intégrations point à point créent fragilité, dépendances opaques et difficultés futures de maintenance.",
     solution:
-      "Novadis relie biométrie (réseau veineux, empreinte CNIL), LPR (ANPR), lecteurs de porte sans fil, armoires à clés, gestion visiteurs et protection périmétrique sismique dans des architectures documentées.",
+      "Novadis relie LPR (ANPR), lecteurs de porte sans fil, armoires à clés, gestion visiteurs et protection périmétrique sismique dans des architectures documentées.",
     benefits: [
       "Stratégie système ouvert",
       "Interopérabilité fournisseur",
@@ -392,7 +390,7 @@ export const solutions: Solution[] = [
       "Souplesse à long terme",
     ],
     capabilities: [
-      "Biométrie & LPR",
+      "Lecture de plaques (LPR)",
       "IoT et capteurs",
       "Armoires à clés & périmétrie",
       "Intégrations spécifiques",
@@ -614,15 +612,6 @@ export const challenges: Challenge[] = [
     href: "/secteurs",
   },
   {
-    slug: "biometrie-cnil",
-    title: "Déployer la biométrie dans le cadre CNIL",
-    icon: Fingerprint,
-    description:
-      "Réseau veineux, empreinte : la biométrie renforce les zones sensibles à condition de respecter le cadre réglementaire.",
-    points: ["Déploiements conformes CNIL", "Zones à haut risque", "Parcours fluides"],
-    href: "/solutions/smart-integrations",
-  },
-  {
     slug: "charge-operateur",
     title: "Réduire la charge opérateur",
     icon: Gauge,
@@ -651,15 +640,6 @@ export const regulatoryTopics: RegulatoryTopic[] = [
     href: "/solutions/access-control",
     linkLabel: "Voir notre approche",
     media: mediaLibrary.stockDatacenter,
-  },
-  {
-    slug: "biometrie-cnil",
-    title: "Biométrie & CNIL",
-    description:
-      "Le cadre CNIL encadre strictement la biométrie sur le lieu de travail. Novadis déploie réseau veineux et empreinte digitale dans les règles : finalité justifiée, gabarits maîtrisés, traçabilité complète.",
-    href: "/solutions/smart-integrations",
-    linkLabel: "Lire la suite",
-    media: mediaLibrary.stockBiometrics,
   },
 ];
 
@@ -703,7 +683,7 @@ export type PartnerKind = "norm" | "association";
 export const partners: { name: string; role: string; kind: PartnerKind }[] = [
   { name: "ANSSI", role: "Recommandations", kind: "norm" },
   { name: "NFA2P", role: "Norme intrusion", kind: "norm" },
-  { name: "CNIL", role: "Biométrie", kind: "norm" },
+  { name: "CNIL", role: "Protection des données", kind: "norm" },
   { name: "SPAC Alliance", role: "Association professionnelle", kind: "association" },
 ];
 
@@ -711,7 +691,7 @@ export const trustSignals = [
   "Membre SPAC Alliance",
   "Recommandations ANSSI",
   "Norme NFA2P",
-  "CNIL · biométrie",
+  "CNIL · RGPD",
 ];
 
 export const pillars = [

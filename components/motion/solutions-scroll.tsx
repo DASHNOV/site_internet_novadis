@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Blocks, Cpu, Fingerprint, Radar, ScanSearch, Video } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Blocks, Cpu, KeyRound, Radar, ScanSearch, Video } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -25,7 +25,7 @@ type SolutionsScrollProps = {
 
 const iconMap = {
   "it-infrastructure": Cpu,
-  "access-control": Fingerprint,
+  "access-control": KeyRound,
   "intrusion-detection": Radar,
   "video-surveillance": Video,
   "ai-video-analytics": ScanSearch,
