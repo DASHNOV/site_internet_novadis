@@ -6,7 +6,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { navItems, solutions } = await getPublishedContent();
   const baseUrl = "https://novadis.eu";
 
-  const staticRoutes = ["", ...navItems.map((item) => item.href), "/legal", "/privacy"].map((path) => ({
+  const staticRoutes = ["", ...navItems.map((item) => item.href), "/certifications", "/legal", "/privacy"].map((path) => ({
     url: `${baseUrl}${path}`,
     lastModified: new Date(),
   }));

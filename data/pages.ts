@@ -61,7 +61,7 @@ export const homePage = {
       "Novadis conçoit, intègre et maintient des systèmes de sûreté pour les entreprises, les sites industriels et les infrastructures critiques. De l'informatique à la supervision intelligente, chaque couche est pensée pour durer.",
     primaryCta: "Prendre contact",
     secondaryCta: "Découvrir les solutions",
-    technologiesLabel: "Plateforme exclusive",
+    technologiesLabel: "Plateformes exclusives",
   },
   proof: {
     title: "Des environnements à très forte exigence",
@@ -110,6 +110,12 @@ export const homePage = {
     quoteAuthor: "Albert Einstein",
     cta: "Découvrir Novadis",
   },
+};
+
+// Boutons de l'accueil hors CMS : les ajouter au global « Accueil » demanderait une migration de la base.
+export const homeLinks = {
+  groupCta: "Groupe Sucheme",
+  certificationsCta: "Nos certifications",
 };
 
 export const solutionsPage = {
@@ -238,4 +244,19 @@ export const contactPage = {
   meetingNote:
     "Vous préférez une rencontre directe ? Nous nous déplaçons sur vos sites partout en France pour cadrer le projet en conditions réelles.",
   formTitle: { lead: "Un message direct,", accent: "traité par l'équipe ingénierie" } satisfies AccentText,
+};
+
+export const contactServicesCopy = {
+  title: "Écrivez directement au bon service",
+  intro: "Chaque adresse arrive à l'équipe concernée.",
+};
+
+export const certificationsPage = {
+  metaDescription: "Normes, certifications et engagements professionnels appliqués par Novadis : ANSSI, NF A2P, CNIL, SPAC Alliance.",
+  hero: {
+    title: "Normes, certifications et engagements",
+    description:
+      "Un cadre normatif clair et des engagements professionnels pour bâtir des architectures ouvertes, normées et tenues dans la durée.",
+  },
+  navLabel: "Certifications",
 };

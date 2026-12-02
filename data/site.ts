@@ -969,6 +969,15 @@ export const contactDetails = {
   regions: "France",
 };
 
+// Boîtes génériques des services, d'après l'organigramme Novadis de janvier 2026 (SharePoint › TOOLBOX › Organisation).
+export const serviceEmails = [
+  { service: "Accueil", scope: "Toute demande générale", email: "contact@novadis.eu" },
+  { service: "Commercial", scope: "Projets, devis et rendez-vous", email: "com@novadis.eu" },
+  { service: "Bureau d'études", scope: "Avant-vente, CCTP et analyses fonctionnelles", email: "be@novadis.eu" },
+  { service: "SAV et maintenance", scope: "Incidents, interventions et contrats de maintenance", email: "sav@novadis.eu" },
+  { service: "Administration des ventes", scope: "Commandes, livraisons et facturation", email: "adv@novadis.eu" },
+];
+
 export const contactChannels: { label: string; value: string; href: string; icon: LucideIcon }[] = [
   { icon: Mail, label: "Email", value: contactDetails.email, href: `mailto:${contactDetails.email}` },
   { icon: Phone, label: "Téléphone", value: contactDetails.phone, href: contactDetails.phoneHref },
@@ -1004,7 +1013,7 @@ export const supervisionRoom = {
   ],
 };
 
-export const heroTechnologies = ["Amadeus"];
+export const heroTechnologies = ["Amadeus", "Ocularis"];
 
 export const architecturePoints: { label: string; icon: LucideIcon }[] = [
   { label: "Couche opérationnelle unifiée", icon: Workflow },

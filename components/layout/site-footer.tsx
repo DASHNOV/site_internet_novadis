@@ -1,6 +1,7 @@
 import { getSiteContent } from "@/lib/content/server";
 import Link from "next/link";
 import { ArrowUpRight, MapPin, Mail, Phone } from "lucide-react";
+import { certificationsPage } from "@/data/pages";
 
 const columnTitle = "font-display text-base font-bold text-white";
 
@@ -67,6 +68,15 @@ export async function SiteFooter() {
                   {signal}
                 </li>
               ))}
+              <li>
+                <Link
+                  className="group flex min-h-11 items-center justify-between py-2.5 text-sm font-medium text-white hover:text-glow"
+                  href="/certifications"
+                >
+                  {certificationsPage.navLabel}
+                  <ArrowUpRight aria-hidden className="cta-arrow h-3.5 w-3.5 text-white/40" />
+                </Link>
+              </li>
             </ul>
           </div>
         </div>

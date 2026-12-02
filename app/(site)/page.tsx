@@ -5,7 +5,6 @@ import { ArchitectureDiagram } from "@/components/motion/architecture-diagram";
 import { HeroFilm } from "@/components/motion/hero-film";
 import { CtaBanner } from "@/components/sections/cta-banner";
 import { MediaFrame } from "@/components/sections/media-frame";
-import { NormsList } from "@/components/sections/partner-cloud";
 import { ReferenceCard } from "@/components/sections/reference-card";
 import { SectorsRail } from "@/components/sections/sectors-rail";
 import { Reveal } from "@/components/motion/reveal";
@@ -17,9 +16,10 @@ import { Button } from "@/components/ui/button";
 import { IconBadge } from "@/components/ui/icon-badge";
 import { NumberBadge } from "@/components/ui/number-badge";
 import { AccentTitle } from "@/components/ui/split-title";
+import { homeLinks, parentGroupUrl } from "@/data/pages";
 
 export default async function HomePage() {
-  const { solutions, getSolution, industries, processSteps, differentiators, challenges, regulatoryTopics, trustSignals, pillars, heroFilm, heroTechnologies, architecturePoints, featuredReferences, uiLabels, normsCopy, homePage } = await getSiteContent();
+  const { solutions, getSolution, industries, processSteps, differentiators, challenges, regulatoryTopics, pillars, heroFilm, heroTechnologies, architecturePoints, featuredReferences, uiLabels, homePage } = await getSiteContent();
   const { hero, proof, architecture, challenges: challengesCopy, solutions: solutionsCopy, method, compliance, about } =
     homePage;
   const heroMarkers = heroFilm.markers.flatMap((marker) => {
@@ -64,6 +64,12 @@ export default async function HomePage() {
                   <ArrowUpRight className="cta-arrow h-4 w-4" />
                 </Button>
               </Link>
+              <a href={parentGroupUrl} rel="noopener noreferrer" target="_blank">
+                <Button className="w-full sm:w-auto" size="lg" variant="inverse">
+                  {homeLinks.groupCta}
+                  <ArrowUpRight className="cta-arrow h-4 w-4" />
+                </Button>
+              </a>
               <Link href="/solutions">
                 <Button className="w-full sm:w-auto" size="lg" variant="outline-night">
                   {hero.secondaryCta}
@@ -72,14 +78,7 @@ export default async function HomePage() {
             </Reveal>
 
             <Reveal className="mt-12 hidden border-t border-night-line pt-6 sm:block" delay={0.2}>
-              <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-foreground">
-                {trustSignals
-                  .filter((signal) => !signal.startsWith("Membre"))
-                  .map((signal) => (
-                    <li key={signal}>{signal}</li>
-                  ))}
-              </ul>
-              <p className="mt-3 flex flex-wrap items-baseline gap-x-5 gap-y-1">
+              <p className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
                 <span className="data-label">{hero.technologiesLabel}</span>
                 {heroTechnologies.map((label) => (
                   <span className="font-display text-base font-bold text-white" key={label}>
@@ -283,10 +282,18 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 7 · CONFORMITÉ — réglementation et normes regroupées */}
+      {/* 7 · CONFORMITÉ — la réglementation ; normes et certifications ont leur page */}
       <section className="section-y">
         <div className="shell-wide">
           <SectionHeading
+            actions={
+              <Link href="/certifications">
+                <Button variant="outline">
+                  {homeLinks.certificationsCta}
+                  <ArrowUpRight className="cta-arrow h-4 w-4" />
+                </Button>
+              </Link>
+            }
             description={compliance.description}
             title={compliance.title}
           />
@@ -315,16 +322,6 @@ export default async function HomePage() {
               </Reveal>
             ))}
           </div>
-
-          <Reveal className="mt-20 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:items-end">
-            <h2 className="section-title text-balance text-[clamp(1.75rem,2.6vw,2.25rem)]">{normsCopy.title}</h2>
-            <p className="max-w-xl text-base leading-7 text-muted-strong">
-              {normsCopy.description}
-            </p>
-          </Reveal>
-          <Reveal className="mt-10">
-            <NormsList />
-          </Reveal>
         </div>
       </section>
 
