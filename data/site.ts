@@ -67,7 +67,7 @@ export type Industry = {
 export const siteMetrics: Metric[] = [
   { value: "100+", label: "Clients", caption: "Grands comptes, installateurs et mainteneurs" },
   { value: "Or", label: "EcoVadis 2026", caption: "Performance RSE" },
-  { value: "91 %", label: "Conformité RGPD", caption: "Protection des données" },
+  { value: "94 %", label: "Maturité RGPD 2026", caption: "Protection des données" },
   { value: "20+", label: "Années d'expertise", caption: "Sûreté & convergence" },
 ];
 

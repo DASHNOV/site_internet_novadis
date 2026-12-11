@@ -5,6 +5,16 @@
 
 ---
 
+## Maturité RGPD (mail d'Alexis, 11/12/2026)
+
+```
+Chiffres clés     : « 91 % · Conformité RGPD » devient « 94 % · Maturité RGPD 2026 ·
+                    Protection des données »
+Meta /about       : « 91 % de conformité RGPD » devient « 94 % de maturité RGPD en 2026 »
+```
+
+---
+
 ## Réunion site internet (02/12/2026)
 
 > Décisions de la réunion, reportées dans le code et dans le CMS. Les mentions plus bas qui

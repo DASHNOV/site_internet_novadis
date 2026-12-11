@@ -40,7 +40,7 @@ Novadis se présente comme un **créateur de solutions globales de sûreté**, a
 
 ## Engagements
 
-- Conformité RGPD mise en avant publiquement (niveau annoncé : 91%)
+- Maturité RGPD mise en avant publiquement (niveau annoncé : 94 % en 2026)
 - Appartenance au groupe Sucheme, acteur structuré de la sûreté en France
 
 ## Sources
