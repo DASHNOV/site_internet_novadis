@@ -30,6 +30,36 @@
   --danger: 239 68 68;                  /* #EF4444 — alarme */
 
   --gradient-night: linear-gradient(155deg, rgb(var(--night)) 0%, rgb(var(--background-dark)) 75%);
+
+  /* Palette de l'interface Amadeus 8 (DDS), pour la reconstitution du Centre de contrôle. */
+  --a8-blue: 22 103 184;
+  --a8-blue-deep: 13 79 150;
+  --a8-blue-light: 37 127 208;
+  --a8-workspace: 12 68 133;
+  --a8-frame: 15 47 87;
+  --a8-bar: 19 56 99;
+  --a8-panel: 13 42 78;
+  --a8-panel-deep: 10 34 64;
+  --a8-tree: 12 38 71;
+  --a8-card: 27 69 114;
+  --a8-line: 140 185 235;
+  --a8-orange: 246 162 26;
+  --a8-red: 220 50 44;
+  --a8-green: 46 154 58;
+  --a8-cyan: 94 200 255;
+  --a8-tile: 212 230 247;
+  --a8-tile-line: 159 196 232;
+  --a8-ink: 11 46 87;
+  --a8-wall: 58 64 72;
+  --a8-floor: 246 247 248;
+  --a8-furniture: 226 230 234;
+  --a8-furniture-line: 195 202 209;
+  --a8-label: 86 96 107;
+  --a8-tile-open: 205 236 207;
+  --a8-tile-ack: 253 227 181;
+  --a8-tile-alarm: 251 208 207;
+  --a8-ack-ink: 154 91 0;
+  --a8-cone: 30 136 229;
 }
 
 @theme inline {
@@ -55,6 +85,34 @@
   --color-night-line: rgba(var(--night-line));
   --color-hairline: rgba(var(--hairline));
   --color-hairline-strong: rgba(var(--hairline-strong));
+  --color-a8-blue: rgb(var(--a8-blue));
+  --color-a8-blue-deep: rgb(var(--a8-blue-deep));
+  --color-a8-blue-light: rgb(var(--a8-blue-light));
+  --color-a8-workspace: rgb(var(--a8-workspace));
+  --color-a8-frame: rgb(var(--a8-frame));
+  --color-a8-bar: rgb(var(--a8-bar));
+  --color-a8-panel: rgb(var(--a8-panel));
+  --color-a8-panel-deep: rgb(var(--a8-panel-deep));
+  --color-a8-tree: rgb(var(--a8-tree));
+  --color-a8-card: rgb(var(--a8-card));
+  --color-a8-line: rgb(var(--a8-line));
+  --color-a8-orange: rgb(var(--a8-orange));
+  --color-a8-red: rgb(var(--a8-red));
+  --color-a8-green: rgb(var(--a8-green));
+  --color-a8-cyan: rgb(var(--a8-cyan));
+  --color-a8-tile: rgb(var(--a8-tile));
+  --color-a8-tile-line: rgb(var(--a8-tile-line));
+  --color-a8-ink: rgb(var(--a8-ink));
+  --color-a8-wall: rgb(var(--a8-wall));
+  --color-a8-floor: rgb(var(--a8-floor));
+  --color-a8-furniture: rgb(var(--a8-furniture));
+  --color-a8-furniture-line: rgb(var(--a8-furniture-line));
+  --color-a8-label: rgb(var(--a8-label));
+  --color-a8-tile-open: rgb(var(--a8-tile-open));
+  --color-a8-tile-ack: rgb(var(--a8-tile-ack));
+  --color-a8-tile-alarm: rgb(var(--a8-tile-alarm));
+  --color-a8-ack-ink: rgb(var(--a8-ack-ink));
+  --color-a8-cone: rgb(var(--a8-cone));
   --font-sans: var(--font-sans);
   --font-display: var(--font-display);
   --font-mono: var(--font-mono);
@@ -68,6 +126,13 @@
   @keyframes status {
     0%, 100% { opacity: 1; }
     50% { opacity: 0.35; }
+  }
+
+  --animate-a8-halo: a8-halo 1.6s ease-out infinite;
+
+  @keyframes a8-halo {
+    0% { transform: scale(0.6); opacity: 0.75; }
+    100% { transform: scale(1.5); opacity: 0; }
   }
 }
 

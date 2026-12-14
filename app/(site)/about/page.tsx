@@ -33,7 +33,7 @@ export default async function AboutPage() {
           caption={copy.hero.mediaCaption}
           className="aspect-[16/11]"
           kind="image"
-          src={mediaLibrary.stockEngineering}
+          src={mediaLibrary.pageAbout}
         />
       </PageHero>
 

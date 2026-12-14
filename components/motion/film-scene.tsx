@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { motion, transform, useInView, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
+import { motion, transform, useInView, useMotionValueEvent, useScroll, useTransform, type MotionStyle } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -252,6 +252,8 @@ export function FilmScene({
   hint,
   stage,
   overlay,
+  filmStyle,
+  anchor = 0.75,
 }: {
   sectionRef: RefObject<HTMLElement | null>;
   sequence: ReturnType<typeof useFrameSequence> & { poster: string };
@@ -260,6 +262,10 @@ export function FilmScene({
   hint: string;
   stage?: ReactNode;
   overlay?: ReactNode;
+  // Motion applied to the film and its stage together, e.g. a zoom towards the event.
+  filmStyle?: MotionStyle;
+  // Horizontal point of the film kept in view when it is cropped (portrait screens), 0 = left, 1 = right.
+  anchor?: number;
 }) {
   // Function form: a plain range would be offloaded to a native scroll timeline that ignores clamping.
   const hintOpacity = useTransform(sequence.scrollYProgress, (v) => transform(v, [0, 0.04], [1, 0]));
@@ -267,12 +273,15 @@ export function FilmScene({
   return (
     <section className="section-dark relative h-[420vh]" ref={sectionRef}>
       <div className="sticky top-0 h-screen overflow-hidden">
-        {/* Film cropped like object-cover, anchored right so the subject stays in view on portrait screens. */}
-        <div className="absolute left-[calc((100%_-_max(100%,177.78vh))*0.75)] top-1/2 aspect-video w-[max(100%,177.78vh)] -translate-y-1/2">
+        {/* Film cropped like object-cover, anchored so the subject stays in view on portrait screens. */}
+        <motion.div
+          className="absolute left-[calc((100%_-_max(100%,177.78vh))*var(--film-anchor))] top-1/2 aspect-video w-[max(100%,177.78vh)] -translate-y-1/2"
+          style={{ ...filmStyle, "--film-anchor": anchor } as MotionStyle}
+        >
           <img alt="" className={cn("absolute inset-0 h-full w-full transition-opacity", sequence.loaded && "opacity-0")} src={sequence.poster} />
           <canvas className="absolute inset-0 h-full w-full" height={900} ref={sequence.canvasRef} width={1600} />
           {stage}
-        </div>
+        </motion.div>
 
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[rgb(var(--background-dark))]/95 via-[rgb(var(--background-dark))]/20 to-transparent lg:bg-gradient-to-r lg:from-[rgb(var(--background-dark))]/90 lg:via-[rgb(var(--background-dark))]/25" />
 

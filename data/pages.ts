@@ -156,8 +156,8 @@ export const servicesPage = {
     title: "Un modèle de delivery rigoureux pour les environnements de sûreté complexes",
     description:
       "Nos services couvrent l'ensemble du cycle de vie : audit, conception, déploiement, maintenance et formation. L'objectif : protéger la qualité de déploiement, limiter les surprises lors des mises en service et préserver la maintenabilité à long terme.",
-    mediaAlt: "Présentation Novadis",
-    mediaCaption: "Démonstration · Services Novadis",
+    mediaAlt: "Un technicien, de dos, met en service un coffret de contrôle d'accès",
+    mediaCaption: "Mise en service · contrôle d'accès",
   },
   deliverablesSuffix: "livrables",
   method: {

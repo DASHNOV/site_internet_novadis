@@ -30,9 +30,8 @@ export default async function ServicesPage() {
           alt={copy.hero.mediaAlt}
           caption={copy.hero.mediaCaption}
           className="aspect-[16/11]"
-          kind="video"
-          poster={mediaLibrary.presentVideoPoster}
-          src={mediaLibrary.presentVideo}
+          kind="image"
+          src={mediaLibrary.pageServices}
         />
       </PageHero>
 

@@ -31,7 +31,7 @@ export default async function ContactPage() {
           caption={copy.hero.mediaCaption}
           className="aspect-[16/11]"
           kind="image"
-          src={mediaLibrary.stockMeeting}
+          src={mediaLibrary.pageContact}
         />
       </PageHero>
 

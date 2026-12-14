@@ -84,17 +84,18 @@ export const mediaLibrary = {
   articleBanner: "/novadis/images/article-banner.jpg",
   presentVideo: "/novadis/videos/salle-supervision.mp4",
   presentVideoPoster: "/novadis/images/stock/salle-supervision-poster.webp",
-  // Banque d'images libres de droit — sources et licences dans docs/CONTENT.md
-  stockControlRoom: "/novadis/images/stock/salle-supervision.webp",
-  stockCamera: "/novadis/images/stock/camera-videosurveillance.webp",
-  stockCameraMast: "/novadis/images/stock/mat-cameras.webp",
-  stockAccessKeypad: "/novadis/images/stock/clavier-acces.webp",
-  stockDatacenter: "/novadis/images/stock/datacenter.webp",
-  stockEngineering: "/novadis/images/stock/etude-plan.webp",
-  stockMeeting: "/novadis/images/stock/reunion-projet.webp",
-  stockPerimeterFence: "/novadis/images/stock/cloture-perimetre.webp",
+  // Visuels générés avec Gemini et Codex (originaux dans _sources/gemini/ et _sources/codex/)
+  solutionSupervision: "/novadis/images/solutions/supervision.webp",
+  solutionIntrusion: "/novadis/images/solutions/intrusion.webp",
+  solutionVideo: "/novadis/images/solutions/videosurveillance.webp",
+  solutionAnalytics: "/novadis/images/solutions/analyse-image.webp",
+  solutionPerimeter: "/novadis/images/solutions/protection-perimetrique.webp",
+  pageServices: "/novadis/images/pages/services.webp",
+  pageAbout: "/novadis/images/pages/a-propos.webp",
+  pageContact: "/novadis/images/pages/contact.webp",
+  topicNis2: "/novadis/images/pages/nis2.webp",
   // Images produits spécifiques Novadis
-  productAmadeus: "/novadis/images/amadeus8.jpg",
+  productAmadeus: "/novadis/images/amadeus8-centre-controle.webp",
   productServer: "/novadis/images/server-rack.webp",
   architecturePrincipe: "/novadis/images/architecture-principe.webp",
   schemaSolutions: "/novadis/images/schema-solutions.webp",
@@ -137,8 +138,8 @@ export const solutions: Solution[] = [
     ],
     media: {
       kind: "image",
-      src: mediaLibrary.stockControlRoom,
-      alt: "Opérateur face à un mur d'écrans de supervision",
+      src: mediaLibrary.solutionSupervision,
+      alt: "Opérateur de dos dans un centre de supervision, face à un mur d'écrans montrant les caméras et les plans d'un site",
     },
   },
   {
@@ -251,8 +252,8 @@ export const solutions: Solution[] = [
     ],
     media: {
       kind: "image",
-      src: mediaLibrary.stockAccessKeypad,
-      alt: "Clavier de commande rétroéclairé fixé au mur",
+      src: mediaLibrary.solutionIntrusion,
+      alt: "Clavier de centrale d'alarme rétroéclairé, voyant rouge allumé, près de l'entrée d'un entrepôt",
     },
   },
   {
@@ -289,8 +290,8 @@ export const solutions: Solution[] = [
     ],
     media: {
       kind: "image",
-      src: mediaLibrary.stockCameraMast,
-      alt: "Mât équipé de plusieurs caméras de vidéosurveillance",
+      src: mediaLibrary.solutionVideo,
+      alt: "Mât équipé d'une caméra multicapteur et d'un dôme PTZ, devant la clôture d'un site logistique",
     },
   },
   {
@@ -327,8 +328,8 @@ export const solutions: Solution[] = [
     ],
     media: {
       kind: "image",
-      src: mediaLibrary.stockCamera,
-      alt: "Caméra de vidéosurveillance fixée sur un mur",
+      src: mediaLibrary.solutionAnalytics,
+      alt: "Caméra fixée à l'angle d'un entrepôt, surveillant un parking et un quai de chargement à la nuit tombée",
     },
   },
   {
@@ -365,8 +366,8 @@ export const solutions: Solution[] = [
     ],
     media: {
       kind: "image",
-      src: mediaLibrary.stockPerimeterFence,
-      alt: "Clôture de sécurité surmontée de barbelés le long d'un site",
+      src: mediaLibrary.solutionPerimeter,
+      alt: "Barrière hyperfréquence et capteur LiDAR installés à l'intérieur de la clôture d'un site logistique, à la nuit tombée",
     },
   },
   {
@@ -639,7 +640,7 @@ export const regulatoryTopics: RegulatoryTopic[] = [
       "La directive NIS2 étend les obligations de cybersécurité aux systèmes de sûreté physique. Novadis conçoit des architectures alignées sur les recommandations ANSSI, segmentées et auditables, pour aborder l'échéance sans refonte brutale.",
     href: "/solutions/access-control",
     linkLabel: "Voir notre approche",
-    media: mediaLibrary.stockDatacenter,
+    media: mediaLibrary.topicNis2,
   },
 ];
 

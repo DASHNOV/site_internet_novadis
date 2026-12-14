@@ -18,8 +18,13 @@ import { BadgeDoor } from "@/components/motion/badge-door";
 import { IntrusionScene } from "@/components/motion/intrusion-scene";
 import { SupervisionRoom } from "@/components/three/supervision-room";
 import { getPublishedContent, getSiteContent } from "@/lib/content/server";
+import { cn } from "@/lib/utils";
 import { cleanText } from "@/lib/content/stega";
 import { lidarChapter } from "@/data/lidar-walkthrough";
+import { amadeusConsole } from "@/data/amadeus-console";
+import { AmadeusConsole } from "@/components/amadeus/amadeus-console";
+import { AnalyticsScene } from "@/components/motion/analytics-scene";
+import { analyticsScene } from "@/data/analytics-scene";
 
 // La visite LiDAR (Three.js, splats) ne se charge que sur sa page.
 const LidarWalkthrough = dynamic(() => import("@/components/three/lidar-walkthrough").then((m) => m.LidarWalkthrough));
@@ -49,11 +54,12 @@ export default async function SolutionDetailPage({ params }: { params: Params })
   const solution = getSolution(slug);
   if (!solution) notFound();
   const isLidarPage = lidarChapter.slug === slug;
+  const hasConsole = amadeusConsole.solutionSlug === slug;
 
   return (
     <main className="relative">
       <SiteHeader />
-      <nav aria-label="Fil d'Ariane" className="shell-wide pt-6">
+      <nav aria-label="Fil d'Ariane" className={cn("shell-wide pt-6", hasConsole && "lg:pt-1")}>
         <Link
           className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-muted-strong hover:text-primary-strong"
           href={isLidarPage ? `/solutions/${lidarChapter.parentSlug}` : "/solutions"}
@@ -62,17 +68,35 @@ export default async function SolutionDetailPage({ params }: { params: Params })
           {isLidarPage ? lidarChapter.backLabel : copy.backLink}
         </Link>
       </nav>
-      <PageHero title={solution.title} description={solution.intro}>
-        <MediaFrame
-          priority
-          alt={solution.media.alt}
-          className="aspect-[16/11]"
-          kind={solution.media.kind}
-          poster={solution.media.poster}
-          src={solution.media.src}
-        />
+      <PageHero title={solution.title} description={solution.intro} stacked={hasConsole}>
+        {hasConsole ? (
+          <>
+            <AmadeusConsole className="xl:mx-[calc(50%-min(800px,50vw-32px))]" />
+            <ol className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {amadeusConsole.section.legends.map((legend, index) => (
+                <li className="flex gap-3" key={legend.title}>
+                  <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-primary-strong text-[13px] font-bold text-white">
+                    {index + 1}
+                  </span>
+                  <div>
+                    <p className="font-display text-base font-bold text-foreground-strong">{legend.title}</p>
+                    <p className="mt-1 text-sm leading-6 text-muted-strong">{legend.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </>
+        ) : (
+          <MediaFrame
+            priority
+            alt={solution.media.alt}
+            className="aspect-[16/11]"
+            kind={solution.media.kind}
+            poster={solution.media.poster}
+            src={solution.media.src}
+          />
+        )}
       </PageHero>
-
 
       {slug === badgeDoor.solutionSlug && (
         <div className="mt-16">
@@ -123,6 +147,12 @@ export default async function SolutionDetailPage({ params }: { params: Params })
       {slug === axisExplode.solutionSlug && (
         <div className="mt-16">
           <AxisExplode />
+        </div>
+      )}
+
+      {slug === analyticsScene.solutionSlug && (
+        <div className="mt-16">
+          <AnalyticsScene />
         </div>
       )}
 

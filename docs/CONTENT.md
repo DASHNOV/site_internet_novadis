@@ -479,6 +479,75 @@ Texte       : Faites défiler pour ouvrir la caméra : quatre capteurs couvrent 
 
 ---
 
+## Solution Analyse d'image — scène de détection au portail
+
+```
+Eyebrow     : Analyse d'image
+Titre       : Une détection, en trois temps
+Étape 1     : Tout est détecté — Le flux devient des métadonnées : chaque personne et chaque
+              véhicule est détecté, classé et horodaté.
+Étape 2     : La règle métier trie — Le scénario défini avec vous écarte le personnel du poste
+              de garde et les véhicules stationnés : seul ce qui sort de la règle reste.
+Étape 3     : Une alerte qualifiée — L'opérateur reçoit une seule alerte, priorisée, avec l'image
+              et son contexte : la levée de doute prend quelques secondes.
+Étiquettes  : Personne 91 % · Personne 88 % · Véhicule 82 % · Personnes ×4
+Verdicts    : Poste de garde · autorisé / Stationné · ignoré / Hors règle
+Zone        : Zone logistique · interdite 22 h – 6 h
+Compteur    : Caméra 03 · Portail nord / Objets détectés 7 / Hors règle 2
+HUD         : Caméra 03 / Présence hors horaires / 2 personnes · zone logistique / Priorité haute
+Notif.      : Alerte qualifiée · Portail nord · 23:14 · Transmise à l'opérateur
+Indice      : Faites défiler
+```
+> ⚠️ 02/12/2026 — Nouveaux textes (reprennent la solution « détection de comportements,
+> tri d'événements selon vos règles métier » et le bénéfice « Qualification accélérée ») — à valider.
+> Vérifier en particulier « la levée de doute prend quelques secondes » (étape 3), qui est une promesse chiffrée.
+> Caméra, zone, horaires, heure et scores de confiance sont fictifs.
+> Image : `_sources/higgsfield/secteurs/industrie.png` recadrée et retournée (même visuel que la page
+> secteur Industrie). Textes dans `data/analytics-scene.ts`, pas encore éditables dans le CMS.
+
+---
+
+## Visuels des pages solution générés avec Gemini (03/12/2026)
+
+Remplacent les photos Unsplash du hero et des cartes `/solutions`. Originaux dans `_sources/gemini/`,
+fichiers du site dans `public/novadis/images/solutions/`.
+
+```
+Supervision        : Opérateur de dos dans un centre de supervision, face à un mur d'écrans montrant
+                     les caméras et les plans d'un site
+Intrusion          : Clavier de centrale d'alarme rétroéclairé, voyant rouge allumé, près de l'entrée
+                     d'un entrepôt
+Vidéosurveillance  : Mât équipé d'une caméra multicapteur et d'un dôme PTZ, devant la clôture d'un
+                     site logistique
+Analyse d'image    : Caméra fixée à l'angle d'un entrepôt, surveillant un parking et un quai de
+                     chargement à la nuit tombée
+```
+> ⚠️ Textes alternatifs à valider. Images générées par IA, sans marque : un logo ressemblant à celui
+> d'Axis a été effacé du boîtier de la caméra (Analyse d'image).
+
+---
+
+## Visuels des pages générés avec Codex et Gemini (14/12/2026)
+
+Remplacent les dernières photos Unsplash et la vidéo du haut de page Services (demande du 02/12/2026).
+Originaux dans `_sources/codex/` et `_sources/gemini/`.
+
+```
+Services                 : Un technicien, de dos, met en service un coffret de contrôle d'accès
+  Légende                : Mise en service · contrôle d'accès
+À propos                 : Deux ingénieurs annotent un plan d'implantation (texte inchangé)
+Contact                  : Réunion de cadrage autour d'une table dans un bureau (texte inchangé)
+Protection périmétrique  : Barrière hyperfréquence et capteur LiDAR installés à l'intérieur de la clôture
+                           d'un site logistique, à la nuit tombée
+Carte NIS2 (accueil)     : Allée d'une salle serveurs, une baie ouverte (image décorative)
+```
+> ⚠️ Textes à valider : le texte alternatif et la légende de Services (avant : « Présentation Novadis » et
+> « Démonstration · Services Novadis »), le texte alternatif de Protection périmétrique.
+> Images générées par IA, sans marque ni visage reconnaissable : ne pas les présenter comme des salariés ou
+> des chantiers de Novadis. Visuel À propos par Gemini, les quatre autres par Codex.
+
+---
+
 ## Solutions Vidéosurveillance & Analyse d'image — galeries caméras
 
 > Retirées le 23/10/2026 (photos fabricants avec logos).
@@ -511,7 +580,7 @@ Capacités  : Capteurs MEMS sur clôture · Barrières hyperfréquences · LiDAR
              · Zones sur les plans Amadeus
 Terrain    : Temps d'intervention gagné · Zones extérieures couvertes · Opérateurs moins sollicités
              · Incidents mieux documentés
-Visuel     : clôture de sécurité surmontée de barbelés (images/stock/cloture-perimetre.webp)
+Visuel     : barrière hyperfréquence et LiDAR côté intérieur de la clôture (images/solutions/protection-perimetrique.webp)
 ```
 > ⚠️ Brouillon à valider avec N. Jdanoff. Sources SharePoint (23/11/2026) :
 > - Octave est le nouveau nom d'Hexagon Security ; Octave Coda Spatial = HxGN dC3 LidarVision = Accur8Vision,
@@ -613,14 +682,17 @@ fichiers tels quels, ou laisser entendre que les personnes visibles cautionnent 
 | `images/stock/camera-videosurveillance.webp` | Solution Analyse d'image | [Unsplash pDtgBIGa0cM](https://unsplash.com/photos/pDtgBIGa0cM) | [Licence Unsplash](https://unsplash.com/license) |
 | `images/stock/biometrie-empreinte.webp` | Homepage — carte Biométrie & CNIL | [Unsplash SRFG7iwktDk](https://unsplash.com/photos/SRFG7iwktDk) | [Licence Unsplash](https://unsplash.com/license) |
 | `images/secteurs/*.webp` (6 images) | Secteurs (accueil, /secteurs) | Générées par IA avec Higgsfield le 13/10/2026 — originaux PNG dans `_sources/higgsfield/secteurs/` (non versionné) | Conditions du plan Higgsfield — **usage commercial à confirmer** |
-| `images/stock/datacenter.webp` | Homepage — carte NIS2 | [Unsplash aWslrFhs1w4](https://unsplash.com/photos/aWslrFhs1w4) — Taylor Vick | [Licence Unsplash](https://unsplash.com/license) |
+| `images/pages/nis2.webp` | Homepage — carte NIS2 | Générée par IA avec Codex le 14/12/2026 — original dans `_sources/codex/nis2-salle-serveurs.png` (non versionné) | Conditions du générateur — **usage commercial à confirmer** |
+| `images/amadeus8/camera-serveurs.webp` | Console Amadeus 8 (vignette caméra, Contrôle d'accès) | Recadrage de `_sources/codex/nis2-salle-serveurs.png` (généré par IA avec Codex le 14/12/2026) | Conditions du générateur — **usage commercial à confirmer** |
 | `images/stock/mat-cameras.webp` | Solution Vidéosurveillance — Ocularis | [Unsplash a40akJxBhT8](https://unsplash.com/photos/a40akJxBhT8) — Milan Malkomes | [Licence Unsplash](https://unsplash.com/license) |
 | `images/stock/clavier-acces.webp` | Solution Intrusion — Galaxy | [Unsplash qB8tpVXQh6Y](https://unsplash.com/photos/qB8tpVXQh6Y) — vuk burgic | [Licence Unsplash](https://unsplash.com/license) |
-| `images/stock/etude-plan.webp` | Hero /about | [Unsplash xYCBw1uIP_M](https://unsplash.com/photos/xYCBw1uIP_M) — ThisisEngineering | [Licence Unsplash](https://unsplash.com/license) |
-| `images/stock/reunion-projet.webp` | Hero /contact | [Unsplash 05gac-Qn0k4](https://unsplash.com/photos/05gac-Qn0k4) — Cherrydeck | [Licence Unsplash](https://unsplash.com/license) |
-| `images/stock/cloture-perimetre.webp` | Solution Protection périmétrique | [Unsplash Re0susOohqQ](https://unsplash.com/photos/Re0susOohqQ) | [Licence Unsplash](https://unsplash.com/license) |
+| `images/pages/a-propos.webp` | Hero /about | Générée par IA avec Gemini le 14/12/2026 — original dans `_sources/gemini/apropos-plan.png` (non versionné) | Conditions du générateur — **usage commercial à confirmer** |
+| `images/pages/contact.webp` | Hero /contact | Générée par IA avec Codex le 14/12/2026 — original dans `_sources/codex/contact-reunion.png` (non versionné) | Conditions du générateur — **usage commercial à confirmer** |
+| `images/solutions/protection-perimetrique.webp` | Solution Protection périmétrique | Générée par IA avec Codex le 14/12/2026 — original dans `_sources/codex/perimetre-barriere-lidar.png` (non versionné) | Conditions du générateur — **usage commercial à confirmer** |
+| `images/pages/services.webp` | Hero /services | Générée par IA avec Codex le 14/12/2026 — original dans `_sources/codex/services-coffret.png` (non versionné) | Conditions du générateur — **usage commercial à confirmer** |
+| `images/amadeus8/camera-cloture.webp` | Console Amadeus 8 (vignette caméra, Contrôle d'accès) | Recadrage de `_sources/codex/perimetre-barriere-lidar.png` (généré par IA avec Codex le 14/12/2026) | Conditions du générateur — **usage commercial à confirmer** |
 | `images/references/*.webp` (3 images) | Références phares (accueil, /references) | Générées par IA le 23/10/2026 (hôpital, établissement de prestige, site patrimonial) — étalonnage Novadis léger | Conditions du générateur — **usage commercial à confirmer** |
-| `videos/salle-supervision.mp4` + `images/stock/salle-supervision-poster.webp` | /services, solution Intégrations | Générée par IA avec Higgsfield le 13/10/2026 (image puis animation), montée en boucle de 7 s avec fondu — originaux dans `_sources/higgsfield/` (non versionné) | Conditions du plan Higgsfield — **usage commercial à confirmer** |
+| `videos/salle-supervision.mp4` + `images/stock/salle-supervision-poster.webp` | Solution Intégrations | Générée par IA avec Higgsfield le 13/10/2026 (image puis animation), montée en boucle de 7 s avec fondu — originaux dans `_sources/higgsfield/` (non versionné) | Conditions du plan Higgsfield — **usage commercial à confirmer** |
 | `models/server-rack.glb`, `models/control-room.glb` | Parcours 3D (/solutions) | Modélisés pour Novadis dans Blender (textures d'écran générées) | Propriété Novadis |
 | `models/axis-p1465-le.glb`, `axis-p1465-le-ar.glb`, `axis-p1465-le.usdz` | Hero /solutions (modèle interactif + aperçu AR) | Caméra bullet modélisée pour Novadis dans Blender (`design/3d/axis-p1465-le.blend`) d'après la photo produit `images/cameras/axis-bullet-2.webp` | Propriété Novadis (marque AXIS reproduite sur le capot) |
 | `sequences/access-door/*.webp` (97 images) | Solution Contrôle d'accès : film de la porte à badge piloté par le défilement | Généré par IA avec Higgsfield le 14/10/2026, une image sur deux extraite en WebP 1600×900 — original `_sources/higgsfield/access_door.mp4` (non versionné) | Conditions du plan Higgsfield — **usage commercial à confirmer** |
@@ -631,6 +703,8 @@ fichiers tels quels, ou laisser entendre que les personnes visibles cautionnent 
 | `textures/city/*.webp` (façades, toits, asphalte) | Hero 3D de la homepage | Poly Haven : [concrete_tile_facade](https://polyhaven.com/a/concrete_tile_facade), [brick_wall_09](https://polyhaven.com/a/brick_wall_09), [gravel_embedded_concrete](https://polyhaven.com/a/gravel_embedded_concrete), [aerial_asphalt_01](https://polyhaven.com/a/aerial_asphalt_01) — atlas de fenêtres généré pour Novadis | [CC0](https://polyhaven.com/license) |
 | `videos/hero-site.mp4` + `images/hero/site-start.webp`, `site-end.webp` | Hero de l'accueil | Scène de cadrage modélisée dans Blender (`design/3d/novadis-hero.blend`), image et vidéo générées par IA avec Higgsfield le 13/10/2026, vidéo inversée et ralentie au montage — originaux dans `_sources/higgsfield/hero/` (non versionné) | Conditions du plan Higgsfield — **usage commercial à confirmer** |
 | `hdri/potsdamer_platz_1k.hdr` | Éclairage du modèle 3D (/solutions) | [Poly Haven](https://polyhaven.com/a/potsdamer_platz) | [CC0](https://polyhaven.com/license) |
+| `images/amadeus8/p1.jpg` … `p6.jpg` (6 portraits) | Solution Contrôle d'accès : colonne « Évènements d'accès » de la console Amadeus 8 | Unsplash, sources dans `design/amadeus8/portraits/SOURCES.txt`, recadrées sur le visage | [Licence Unsplash](https://unsplash.com/license) |
+| Icônes et logo de `components/amadeus/a8-icons.tsx` | Solution Contrôle d'accès : console Amadeus 8 | Extraits de l'installation Amadeus 8 (`ACS.Client.GUI.Themes.dll`, `LogoTop.svg`) | Propriété DDS — **accord de DDS à obtenir** |
 
 > ⚠️ 13/10/2026 — La vidéo de salle de supervision et les six images de secteurs sont générées
 > par IA (elles remplacent la vidéo Pexels et les photos Unsplash) : ce sont des ambiances,
@@ -663,6 +737,13 @@ fichiers tels quels, ou laisser entendre que les personnes visibles cautionnent 
 > « Centrale intrusion » (`solutionsHeroModel.callouts`, `data/site.ts`), et légende « Badge, porte,
 > caméra, alarme et serveurs : un seul poste. » (`solutionsHeroModel.hint`, publiée dans le CMS le
 > 20/11/2026, raccourcie pour tenir dans la limite de 60 caractères du champ), à valider.
+
+> ⚠️ Solution Contrôle d'accès (02/12/2026) : la photo du hero est remplacée par une reconstitution animée
+> de l'écran Centre de contrôle d'Amadeus 8 (`components/amadeus/amadeus-console.tsx`), avec données fictives.
+> Le 14/12/2026, le second titre (« Le Centre de contrôle Amadeus 8 ») et sa description sont retirés : la console suit
+> directement le titre de la page. Nouveaux textes à valider dans `data/amadeus-console.ts` : légende « Reconstitution de l'écran Centre de contrôle d'Amadeus 8 — données fictives. » et les quatre repères
+> (Alarmes en temps réel, Plan interactif, Vidéo associée, Évènements d'accès). Fidélité à faire relire par un technicien,
+> et DDS à prévenir (interface, icônes et logo leur appartiennent).
 
 > Logos partenaires ajoutés (`public/novadis/logos/partners/`) : `microsoft.webp` et `vmware.webp`
 > rendus depuis les SVG de Wikimedia Commons (Microsoft_logo_(2012).svg, Vmware.svg) ; `aperio.webp`
