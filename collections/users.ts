@@ -14,7 +14,11 @@ export const Users: CollectionConfig = {
   hooks: { beforeChange: [firstUserIsAdmin] },
   labels: { singular: "Utilisateur", plural: "Utilisateurs" },
   // Comptes nominatifs : 5 essais ratés bloquent le compte 15 minutes.
-  auth: { maxLoginAttempts: 5, lockTime: 15 * 60 * 1000 },
+  auth: {
+    maxLoginAttempts: 5,
+    lockTime: 15 * 60 * 1000,
+    cookies: { sameSite: "Lax", secure: process.env.NODE_ENV === "production" },
+  },
   admin: {
     useAsTitle: "name",
     defaultColumns: ["name", "email", "role", "versions"],

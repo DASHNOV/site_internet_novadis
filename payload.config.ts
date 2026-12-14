@@ -30,6 +30,8 @@ export default buildConfig({
     },
     // Le logo est sombre : l'admin reste en thème clair, comme le site.
     theme: "light",
+    // Par défaut, Payload envoie à Gravatar l'empreinte de l'email de chaque compte.
+    avatar: "default",
     components: {
       graphics: {
         Logo: "/components/admin/brand#AdminLogo",

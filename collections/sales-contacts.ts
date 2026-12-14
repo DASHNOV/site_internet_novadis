@@ -1,11 +1,7 @@
-import type { Access, CollectionConfig } from "payload";
+import type { CollectionConfig } from "payload";
 import { revalidateOnDelete, revalidateOnPublish } from "../hooks/revalidate";
 import { canEdit, isAdmin, isLoggedIn } from "../access";
 import { drafts, image, text, updatedBy, versionHistory } from "../fields";
-
-// Le public ne voit que les fiches publiées ET cochées « visible » : une fiche masquée reste invisible de l'API.
-const visibleOrLoggedIn: Access = ({ req }) =>
-  req.user ? true : { _status: { equals: "published" }, visible: { equals: true } };
 
 const PHONE_PATTERN = /^[0-9+().\s-]{6,30}$/;
 const LINKEDIN_PATTERN = /^https:\/\/([a-z0-9-]+\.)?linkedin\.com\/\S+$/i;
@@ -18,12 +14,13 @@ export const SalesContacts: CollectionConfig = {
     components: { edit: { beforeDocumentControls: ["/components/admin/view-on-site#ViewOnSite"] }, views: versionHistory },
     useAsTitle: "name",
     defaultColumns: ["name", "role", "visible", "updatedAt"],
-    description: "Commerciaux présentés sur la page Contact. Seules les fiches publiées et visibles s'affichent.",
+    description: "Commerciaux de l'équipe. Ces fiches ne sont plus affichées sur le site et ne sont lisibles qu'ici.",
   },
   defaultSort: "order",
   hooks: { afterChange: [revalidateOnPublish], afterDelete: [revalidateOnDelete] },
   access: {
-    read: visibleOrLoggedIn,
+    // Le site n'affiche plus les interlocuteurs : leurs noms ne doivent sortir ni par l'API ni dans les pages.
+    read: isLoggedIn,
     readVersions: isLoggedIn,
     create: canEdit,
     update: canEdit,

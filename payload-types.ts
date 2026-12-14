@@ -400,7 +400,7 @@ export interface Challenge {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Commerciaux présentés sur la page Contact. Seules les fiches publiées et visibles s'affichent.
+ * Commerciaux de l'équipe. Ces fiches ne sont plus affichées sur le site et ne sont lisibles qu'ici.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "sales-contacts".
