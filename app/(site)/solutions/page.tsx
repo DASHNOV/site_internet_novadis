@@ -16,12 +16,13 @@ import { Button } from "@/components/ui/button";
 import { CheckList } from "@/components/ui/check-list";
 import { IconBadge } from "@/components/ui/icon-badge";
 import { cn } from "@/lib/utils";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Solutions globales de sûreté",
-  description:
-    "Un portefeuille modulaire conçu comme un système cohérent : Amadeus, vidéosurveillance, détection d'intrusion, infrastructure IT, analyse d'image, intégrations.",
-};
+  description: "Un portefeuille modulaire conçu comme un système cohérent : Amadeus, vidéosurveillance, détection d'intrusion, infrastructure IT, analyse d'image, intégrations.",
+  path: "/solutions",
+});
 
 export default async function SolutionsPage() {
   const { solutions, solutionsPage: copy } = await getSiteContent();

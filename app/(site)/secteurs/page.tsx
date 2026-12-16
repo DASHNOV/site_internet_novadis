@@ -10,12 +10,13 @@ import { Badge } from "@/components/ui/badge";
 import { CheckList } from "@/components/ui/check-list";
 import { IconBadge } from "@/components/ui/icon-badge";
 import { cn } from "@/lib/utils";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Secteurs & environnements",
-  description:
-    "Tertiaire, industrie, logistique, sites sensibles, réseaux multi-sites, ERP : Novadis adapte chaque architecture à la logique d'exploitation du site.",
-};
+  description: "Tertiaire, industrie, logistique, sites sensibles, réseaux multi-sites, ERP : Novadis adapte chaque architecture à la logique d'exploitation du site.",
+  path: "/secteurs",
+});
 
 export default async function SecteursPage() {
   const { industries, sectorsPage: copy } = await getSiteContent();

@@ -7,8 +7,9 @@ import type { MotionValue } from "framer-motion";
 import * as THREE from "three";
 import { Fibre, Optic } from "./alarm-journey-fibre";
 import { Ground, Processing } from "./alarm-journey-lighting";
-import { GLASS, MOUNT, OPTIC_RADIUS, PANEL, PANEL_HEIGHT, PANEL_WIDTH, PLATE, SCALE, fillDistance, layout, makePath } from "./alarm-journey-path";
-import { ease, gateAt, lens, opacityAt, rack, screen } from "./alarm-journey-timeline";
+import { GLASS, MOUNT, OPTIC_RADIUS, PANEL, PANEL_HEIGHT, PANEL_WIDTH, PLATE, SCALE, SLOT, fillDistance, layout, makePath } from "./alarm-journey-path";
+import { crossingAt, ease, feedWindow, lens, opacityAt, rack, screen, shots, type FeedTiming } from "./alarm-journey-timeline";
+import { FEED_WIDTH, FeedCard, type FeedFrames, type FeedProps } from "./alarm-journey-feed";
 
 const CAMERA_PATH = "/novadis/models/axis-p1465-le.glb";
 const SETS_PATH = "/novadis/models/alarm-journey-sets.glb";
@@ -23,22 +24,45 @@ const FEEDS: Record<number, [number, number, number]> = {
   2: [0.72, 0.45, 0.27],
 };
 const DETECTION_BOX = [0.24, 0.42, 0.66, 0.86];
-const DETECTION_AT = 2.2;
 
 export type HotspotLabel = { label: string; sublabel?: string };
 
 type JourneyProps = {
   progress: MotionValue<number>;
-  activeStep: number;
   hotspots: [HotspotLabel, HotspotLabel, HotspotLabel];
   feed: string;
   gateFeed: string;
+  frames: FeedFrames;
+  timing: FeedTiming;
   detection: string;
   active: boolean;
   onReady: () => void;
 };
 
-type StationProps = Pick<JourneyProps, "progress" | "activeStep">;
+// The feed card pinned to the left of a piece of equipment; it shrinks into it when the camera dives in.
+function PinnedFeed({ anchor, show, dive, ...feed }: FeedProps & {
+  anchor: THREE.Vector3; show: [number, number]; dive: [number, number];
+}) {
+  const element = useRef<HTMLDivElement>(null);
+  useFrame(() => {
+    if (!element.current) return;
+    const p = feed.progress.get();
+    const into = ease(p, dive[0], dive[1]);
+    const opacity = ease(p, show[0], show[1]) * (1 - ease(p, dive[0] + (dive[1] - dive[0]) * 0.6, dive[1]));
+    const style = element.current.style;
+    style.opacity = String(opacity);
+    style.visibility = opacity > 0 ? "visible" : "hidden";
+    const gap = 20 * (1 - into);
+    style.transform = `translate(calc(${-100 + 50 * into}% - ${gap}px), -50%) scale(${1 - 0.88 * into})`;
+  });
+  return (
+    <Html position={anchor} style={{ pointerEvents: "none" }} zIndexRange={[9, 0]}>
+      <div ref={element} style={{ width: FEED_WIDTH, opacity: 0, visibility: "hidden" }}>
+        <FeedCard {...feed} />
+      </div>
+    </Html>
+  );
+}
 
 function useModel(source: THREE.Object3D) {
   const instance = useMemo(() => {
@@ -78,18 +102,15 @@ function useSet(name: string, step: number, progress: MotionValue<number>) {
   return object;
 }
 
-function Field({ progress, activeStep }: StationProps) {
+function Field({ progress, timing }: Pick<JourneyProps, "progress" | "timing">) {
   const set = useSet("Field", 1, progress);
   const camera = useModel(useGLTF(CAMERA_PATH).scene);
   const cone = useRef<THREE.MeshBasicMaterial>(null);
   const spot = useRef<THREE.MeshBasicMaterial>(null);
   const beam = useMemo(() => {
-    const gate = set.getObjectByName("Gate_Leaf")!;
-    const closed = gate.position.z;
     const aim = set.getObjectByName("Camera_Target")!.position;
     const axis = GLASS.clone().sub(aim);
     return {
-      slide(open: number) { gate.position.z = closed - open * 1.62; },
       aim, length: axis.length(),
       midpoint: GLASS.clone().lerp(aim, 0.5),
       rotation: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis.normalize()),
@@ -98,10 +119,10 @@ function Field({ progress, activeStep }: StationProps) {
 
   useFrame(() => {
     const p = progress.get();
-    const open = activeStep >= 1 ? gateAt(p) : 0;
-    beam.slide(open);
     if (!cone.current || !spot.current) return;
-    const detected = ease(open, 0.04, 0.47);
+    // The gate stays shut: the zone turns red when the intruder climbs over it in the feed.
+    const crossing = crossingAt(timing);
+    const detected = ease(p, crossing - 0.004, crossing + 0.012);
     const strength = 1 - ease(p, lens.start, lens.align);
     cone.current.color.lerpColors(PRIMARY, ALERT, detected);
     cone.current.opacity = strength * (0.14 + 0.09 * detected);
@@ -147,7 +168,7 @@ function Rack({ position, index, progress }: { position: THREE.Vector3; index: n
   return <primitive object={object} position={position} />;
 }
 
-function Core({ progress }: Pick<StationProps, "progress">) {
+function Core({ progress }: Pick<JourneyProps, "progress">) {
   const set = useSet("Core", 2, progress);
   return (
     <>
@@ -223,7 +244,7 @@ function useDetectionOverlay(label: string) {
   return texture;
 }
 
-function followHold(video: HTMLVideoElement, progress: MotionValue<number>, active: boolean) {
+function followHold(video: HTMLVideoElement, progress: MotionValue<number>, active: boolean, hold: number) {
   let holding: boolean | undefined;
   function sync() {
     if (video.readyState < 1) return;
@@ -232,8 +253,8 @@ function followHold(video: HTMLVideoElement, progress: MotionValue<number>, acti
     holding = next;
     if (!next) {
       video.pause();
-      // An explicit seek presents the quiet frame on inline iOS video.
-      video.currentTime = 0.01;
+      // An explicit seek presents the kept frame, also on inline iOS video.
+      video.currentTime = hold;
     } else if (active && !video.ended) {
       void video.play().catch(() => {});
     }
@@ -248,7 +269,7 @@ function followHold(video: HTMLVideoElement, progress: MotionValue<number>, acti
   };
 }
 
-function useFilm(src: string, progress: MotionValue<number>, active: boolean) {
+function useFilm(src: string, progress: MotionValue<number>, active: boolean, hold: number) {
   const ref = useRef<THREE.MeshBasicMaterial>(null);
   useEffect(() => {
     const material = ref.current;
@@ -278,8 +299,8 @@ function useFilm(src: string, progress: MotionValue<number>, active: boolean) {
   useEffect(() => {
     const video = ref.current?.map?.image as HTMLVideoElement | undefined;
     if (!video) return;
-    return followHold(video, progress, active);
-  }, [src, active, progress]);
+    return followHold(video, progress, active, hold);
+  }, [src, active, progress, hold]);
   return ref;
 }
 
@@ -331,11 +352,11 @@ function ScreenSpill({ alarm }: { alarm: React.RefObject<THREE.MeshBasicMaterial
   );
 }
 
-function Operators({ progress, active, feed, gateFeed, detection, spill }: JourneyProps & { spill: React.RefObject<THREE.PointLight | null> }) {
+function Operators({ progress, active, feed, gateFeed, timing, detection, spill }: JourneyProps & { spill: React.RefObject<THREE.PointLight | null> }) {
   const set = useSet("Operators", 3, progress);
   const { object, materials } = useModel(useGLTF(ROOM_PATH).scene);
   const feeds = useFeedTextures(feed);
-  const display = useFilm(gateFeed, progress, active);
+  const display = useFilm(gateFeed, progress, active, timing.hold);
   const overlay = useDetectionOverlay(detection);
   const room = useRef<THREE.Group>(null);
   const film = useRef<THREE.Mesh>(null);
@@ -362,7 +383,8 @@ function Operators({ progress, active, feed, gateFeed, detection, spill }: Journ
       : PANEL.z;
     const video = display.current?.map?.image as HTMLVideoElement | undefined;
     if (!video || !Number.isFinite(video.duration)) return;
-    const lock = p >= screen.stop ? ease(video.currentTime, DETECTION_AT - 0.35, DETECTION_AT + 0.3) : 0;
+    // The film resumes where the feed was kept: the intruder is already over the gate, so the alarm frame settles at once.
+    const lock = p >= screen.stop ? ease(video.currentTime, timing.hold, timing.hold + 0.45) : 0;
     if (spill.current) spill.current.intensity = 2.8 * lock;
     if (pool.current) pool.current.opacity = 0.32 * lock;
     frame.current.visible = lock > 0;
@@ -432,6 +454,7 @@ function Stage(props: JourneyProps & { light: boolean }) {
   const operators = useRef<THREE.Group>(null);
   const ground = useRef<THREE.Group>(null);
   const spill = useRef<THREE.PointLight>(null);
+  const feed = { frames: props.frames, timing: props.timing, detection: props.detection, progress };
 
   useFrame(({ camera }) => {
     const p = progress.get();
@@ -462,11 +485,13 @@ function Stage(props: JourneyProps & { light: boolean }) {
         <pointLight color={ALERT} distance={2.25} intensity={0} position={[0.26, 1.25, 1.39]} ref={spill} />
       </group>
       <group position={positions.field} ref={field}>
-        <Field {...props} />
+        <Field progress={progress} timing={props.timing} />
         <Hotspot {...hotspots[0]} position={[0.06, 2.74, 0.05]} index={1} progress={progress} />
+        <PinnedFeed {...feed} anchor={GLASS} show={[feedWindow.start - 0.014, feedWindow.start + 0.006]} dive={[lens.start, lens.open]} />
       </group>
       <group position={positions.core} ref={core}>
         <Core progress={progress} />
+        <PinnedFeed {...feed} anchor={SLOT} show={[lens.reveal, shots.core[1]]} dive={[rack.start, rack.open]} />
         <Hotspot {...hotspots[1]} position={[0.69, 1.35, 0.09]} index={2} progress={progress} />
       </group>
       <group position={positions.operators} ref={operators}>

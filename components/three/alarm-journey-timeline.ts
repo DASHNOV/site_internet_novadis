@@ -37,4 +37,16 @@ export function stepAt(p: number) {
   return 3;
 }
 
-export const gateAt = (p: number) => ease(p, shots.field[1], shots.field[2]);
+// The camera feed is scrubbed by the scroll while the field shot holds, up to the moment kept as the alarm clip.
+export const feedWindow = { start: shots.field[1] - 0.012, end: shots.field[2] };
+
+export type FeedTiming = { crossAt: number; hold: number };
+
+export function feedTime(p: number, { hold }: FeedTiming) {
+  return hold * ramp(p, feedWindow.start, feedWindow.end);
+}
+
+// Scroll position at which the intruder crosses the gate in the feed: the detection fires there.
+export function crossingAt({ crossAt, hold }: FeedTiming) {
+  return feedWindow.start + (crossAt / hold) * (feedWindow.end - feedWindow.start);
+}

@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   motion,
   useMotionValue,
@@ -15,6 +15,7 @@ import {
 import { ArrowUpRight } from "lucide-react";
 import { useSiteContent } from "@/components/content-provider";
 import { opacityAt, stepAt } from "./alarm-journey-timeline";
+import { FeedInTransit } from "./alarm-journey-feed";
 import { cn } from "@/lib/utils";
 import { useLiteMode } from "@/lib/use-lite-mode";
 
@@ -78,6 +79,15 @@ function StaticJourney() {
     <section className="section-dark py-24 lg:py-32">
       <div className="shell-wide">
         <h2 className="section-title max-w-3xl text-balance text-4xl sm:text-5xl">{alarmJourney.title}</h2>
+        <figure className="mt-12 max-w-3xl">
+          <div className="relative overflow-hidden border-2 border-danger">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img alt="" className="block aspect-video w-full object-cover" loading="lazy" src={alarmJourney.feedStill} />
+          </div>
+          <figcaption className="inline-block bg-danger px-3 py-1 font-mono text-[12px] font-bold uppercase tracking-[0.14em] text-white">
+            {alarmJourney.detection}
+          </figcaption>
+        </figure>
         <ol className="mt-14 grid gap-8 lg:grid-cols-3">
           {steps.map((step, index) => (
             <li className="border-t border-white/12 pt-6" key={step.slug}>
@@ -127,6 +137,8 @@ function InteractiveJourney({ onReady }: { onReady: () => void }) {
 
   const progress = useMotionValue(0);
   const [focusable, setFocusable] = useState(0);
+  const { crossAt, hold } = alarmJourney;
+  const timing = useMemo(() => ({ crossAt, hold }), [crossAt, hold]);
 
   useEffect(() => {
     let frame = 0;
@@ -167,10 +179,11 @@ function InteractiveJourney({ onReady }: { onReady: () => void }) {
             <AlarmJourneyScene
               onReady={onReady}
               active={onScreen}
-              activeStep={activeStep}
               detection={alarmJourney.detection}
               feed={alarmJourney.feed}
+              frames={alarmJourney.feedFrames}
               gateFeed={alarmJourney.gateFeed}
+              timing={timing}
               hotspots={[
                 { label: steps[0].solution.shortTitle, sublabel: steps[0].solution.product },
                 { label: steps[1].solution.shortTitle, sublabel: steps[1].solution.product },
@@ -181,6 +194,7 @@ function InteractiveJourney({ onReady }: { onReady: () => void }) {
           )}
         </div>
         <Scrim progress={progress} />
+        {near && <FeedInTransit detection={alarmJourney.detection} frames={alarmJourney.feedFrames} progress={progress} timing={timing} />}
 
         <div className="shell-wide relative flex h-full items-end pb-[clamp(1.75rem,7svh,5rem)]">
           <div className="relative h-[340px] w-full max-w-xl lg:landscape:max-w-[38vw]">

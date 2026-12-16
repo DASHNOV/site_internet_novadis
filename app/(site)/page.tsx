@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { getSiteContent } from "@/lib/content/server";
@@ -18,6 +19,8 @@ import { NumberBadge } from "@/components/ui/number-badge";
 import { AccentTitle } from "@/components/ui/split-title";
 import { homeLinks } from "@/data/pages";
 import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
   const { solutions, getSolution, industries, processSteps, differentiators, challenges, regulatoryTopics, pillars, heroFilm, heroTechnologies, architecturePoints, featuredReferences, uiLabels, homePage } = await getSiteContent();

@@ -6,11 +6,13 @@ import { CtaBanner } from "@/components/sections/cta-banner";
 import { PageHero } from "@/components/sections/page-hero";
 import { NormsList } from "@/components/sections/partner-cloud";
 import { certificationsPage as copy } from "@/data/pages";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: copy.navLabel,
   description: copy.metaDescription,
-};
+  path: "/certifications",
+});
 
 export default function CertificationsPage() {
   return (

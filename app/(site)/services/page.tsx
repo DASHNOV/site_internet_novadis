@@ -10,12 +10,13 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { IconBadge } from "@/components/ui/icon-badge";
 import { NumberBadge } from "@/components/ui/number-badge";
 import { AccentTitle } from "@/components/ui/split-title";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Services & méthodologie",
-  description:
-    "Audit, conception, déploiement, maintenance et formation — un modèle de delivery rigoureux pour les environnements de sûreté complexes.",
-};
+  description: "Audit, conception, déploiement, maintenance et formation — un modèle de delivery rigoureux pour les environnements de sûreté complexes.",
+  path: "/services",
+});
 
 const stepIcons = [ClipboardList, Hammer, ShieldCheck, LineChart];
 

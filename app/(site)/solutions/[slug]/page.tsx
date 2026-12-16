@@ -27,6 +27,8 @@ import { AnalyticsScene } from "@/components/motion/analytics-scene";
 import { KeypadGlow } from "@/components/motion/keypad-glow";
 import { keypadAnimation } from "@/data/image-animations";
 import { analyticsScene } from "@/data/analytics-scene";
+import { JsonLd } from "@/components/seo/json-ld";
+import { pageMetadata, solutionJsonLd } from "@/lib/seo";
 
 // La visite LiDAR (Three.js, splats) ne se charge que sur sa page.
 const LidarWalkthrough = dynamic(() => import("@/components/three/lidar-walkthrough").then((m) => m.LidarWalkthrough));
@@ -43,10 +45,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { getSolution } = await getSiteContent();
   const solution = getSolution(slug);
   if (!solution) return {};
-  return {
-    title: cleanText(solution.title),
-    description: cleanText(solution.summary),
-  };
+  return pageMetadata({ title: cleanText(solution.title), description: cleanText(solution.summary), path: `/solutions/${slug}` });
 }
 
 export default async function SolutionDetailPage({ params }: { params: Params }) {
@@ -61,6 +60,7 @@ export default async function SolutionDetailPage({ params }: { params: Params })
 
   return (
     <main className="relative">
+      <JsonLd data={solutionJsonLd({ slug, title: cleanText(solution.title), summary: cleanText(solution.summary) })} />
       <SiteHeader />
       <nav aria-label="Fil d'Ariane" className={cn("shell-wide pt-6", hasConsole && "lg:pt-1")}>
         <Link
@@ -75,7 +75,8 @@ export default async function SolutionDetailPage({ params }: { params: Params })
         {hasConsole ? (
           <>
             <AmadeusConsole className="xl:mx-[calc(50%-min(800px,50vw-32px))]" />
-            <ol className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <p className="mt-8 max-w-3xl text-base leading-7 text-muted-strong">{amadeusConsole.section.help}</p>
+            <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {amadeusConsole.section.legends.map((legend, index) => (
                 <li className="flex gap-3" key={legend.title}>
                   <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-primary-strong text-[13px] font-bold text-white">

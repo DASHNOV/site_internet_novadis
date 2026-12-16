@@ -15,12 +15,13 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { StatRow } from "@/components/sections/stat-row";
 import { IconBadge } from "@/components/ui/icon-badge";
 import { SplitTitle } from "@/components/ui/split-title";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "À propos de Novadis",
-  description:
-    "Une ingénierie centrée sur l'humain. Plus de 20 ans d'expertise, 94 % de maturité RGPD en 2026, des partenariats stricts et des équipes à taille humaine.",
-};
+  description: "Une ingénierie centrée sur l'humain. Plus de 20 ans d'expertise, 94 % de maturité RGPD en 2026, des partenariats stricts et des équipes à taille humaine.",
+  path: "/about",
+});
 
 export default async function AboutPage() {
   const { mediaLibrary, trustSignals, aboutHighlights, aboutApproach, aboutPage: copy } = await getSiteContent();

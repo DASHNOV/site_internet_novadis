@@ -14,6 +14,9 @@ export const amadeusConsole = {
 
   section: {
     caption: "Reconstitution de l'écran Centre de contrôle d'Amadeus 8 — données fictives.",
+    // Aide de lecture : Alexis (16/12) ne comprenait ni les badges ni les pastilles numérotées.
+    help:
+      "Chaque badge présenté s'affiche à droite, avec la photo du porteur. Chaque alarme apparaît à gauche, et son équipement passe au rouge sur le plan. Les numéros renvoient aux explications ci-dessous.",
     legends: [
       { title: "Alarmes en temps réel", text: "Chaque alarme arrive horodatée et se suit jusqu'à sa clôture." },
       { title: "Plan interactif", text: "Portes, lecteurs, caméras et détecteurs changent d'état sur le plan." },

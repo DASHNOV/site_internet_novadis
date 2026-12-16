@@ -885,7 +885,13 @@ export const alarmJourney = {
   eyebrow: "Architecture",
   title: "L'architecture compte autant que les équipements",
   feed: "/novadis/images/hero/site-end.webp",
-  gateFeed: "/novadis/videos/journey-gate.mp4",
+  // Film de la caméra du portail : l'intrus escalade le portail fermé. crossAt : il franchit le portail (s) ;
+  // hold : fin de l'extrait déroulé au scroll, emporté le long de la fibre puis repris en grand en supervision.
+  gateFeed: "/novadis/videos/journey-intrusion.mp4",
+  feedFrames: { src: "/novadis/images/journey/intrusion-feed.webp", columns: 6, rows: 4, count: 22 },
+  feedStill: "/novadis/images/journey/intrusion-still.webp",
+  crossAt: 3,
+  hold: 3.5,
   detection: "Intrusion · Portail 01",
   steps: [
     { layer: "field", slug: "video-surveillance" },

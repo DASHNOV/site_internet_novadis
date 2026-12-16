@@ -12,12 +12,13 @@ import { AccentTitle, SplitTitle } from "@/components/ui/split-title";
 import { salesContactsCopy } from "@/data/contact-form";
 import { contactServicesCopy } from "@/data/pages";
 import { contactDetails, serviceEmails } from "@/data/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Contact",
-  description:
-    "Contactez Novadis pour échanger sur la sûreté, la convergence et la modernisation de vos systèmes de sécurité.",
-};
+  description: "Contactez Novadis pour échanger sur la sûreté, la convergence et la modernisation de vos systèmes de sécurité.",
+  path: "/contact",
+});
 
 export default async function ContactPage() {
   const { mediaLibrary, contactChannels, contactTopics, contactPage: copy } = await getSiteContent();
