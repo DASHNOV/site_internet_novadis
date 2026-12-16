@@ -1,259 +1,162 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment, Html, PerformanceMonitor, useGLTF, useTexture, useVideoTexture } from "@react-three/drei";
+import { Environment, Html, PerformanceMonitor, useGLTF, useTexture } from "@react-three/drei";
 import type { MotionValue } from "framer-motion";
 import * as THREE from "three";
+import { Fibre, Optic } from "./alarm-journey-fibre";
+import { Ground, Processing } from "./alarm-journey-lighting";
+import { GLASS, MOUNT, OPTIC_RADIUS, PANEL, PANEL_HEIGHT, PANEL_WIDTH, PLATE, SCALE, fillDistance, layout, makePath } from "./alarm-journey-path";
+import { ease, gateAt, lens, opacityAt, rack, screen } from "./alarm-journey-timeline";
 
 const CAMERA_PATH = "/novadis/models/axis-p1465-le.glb";
 const SETS_PATH = "/novadis/models/alarm-journey-sets.glb";
 const RACK_PATH = "/novadis/models/server-rack.glb";
 const ROOM_PATH = "/novadis/models/control-room.glb";
-const FLOOR = -1.4;
-// Bottom-centre panel of the 3x2 wall, the one showing the gate camera.
-const ALARM_SCREEN = 4;
-// Centre of that panel in the control-room model (metres, Y-up), just in front of the glass.
-const ALARM_SCREEN_CENTER: [number, number, number] = [0, 1.24, 0.012];
-const ALARM_SCREEN_SIZE: [number, number] = [1.19, 0.66];
 const PRIMARY = new THREE.Color("#36a4d9");
 const ALERT = new THREE.Color("#ef4444");
-const WHITE = new THREE.Color("#ffffff");
 const BACKGROUND = "#0b1220";
-
-// Crops of the site frame shown on the wall, as [left, top, width] fractions of the image.
+const ALARM_SCREEN_SIZE: [number, number] = [PANEL_WIDTH, PANEL_HEIGHT];
 const FEEDS: Record<number, [number, number, number]> = {
   0: [0.3, 0.3, 0.27],
   2: [0.72, 0.45, 0.27],
 };
-// Gate and forecourt in the gate camera film, as [left, top, right, bottom] fractions of the frame.
-const DETECTION_BOX: [number, number, number, number] = [0.24, 0.42, 0.66, 0.86];
-// The gate starts sliding about 2 s into the film: the detection frame appears then.
+const DETECTION_BOX = [0.24, 0.42, 0.66, 0.86];
 const DETECTION_AT = 2.2;
 
-// The bullet reads at a diorama scale, not at its real 37 cm.
-const CAMERA_SCALE = 2.5;
-// From the model's origin (wall plate centre): plate back and lens front along +Z, lens height.
-const PLATE_BACK = 0.226;
-const LENS = new THREE.Vector3(0, 0.066, 0.358);
+export type HotspotLabel = { label: string; sublabel?: string };
 
-export const STATIONS = {
-  field: new THREE.Vector3(0, 0, 0),
-  core: new THREE.Vector3(7, 0, -1),
-  operators: new THREE.Vector3(14, 0, 0),
+type JourneyProps = {
+  progress: MotionValue<number>;
+  activeStep: number;
+  hotspots: [HotspotLabel, HotspotLabel, HotspotLabel];
+  feed: string;
+  gateFeed: string;
+  detection: string;
+  active: boolean;
+  onReady: () => void;
 };
 
-const F = FLOOR + 0.045;
-const FIELD_TO_CORE = new THREE.CatmullRomCurve3([
-  new THREE.Vector3(-0.95, F, 0.05),
-  new THREE.Vector3(-0.7, F, 1.3),
-  new THREE.Vector3(1.6, F, 2.1),
-  new THREE.Vector3(4.2, F, 1.0),
-  new THREE.Vector3(6.1, F, -0.75),
-]);
-const CORE_TO_OPERATORS = new THREE.CatmullRomCurve3([
-  new THREE.Vector3(7.9, F, -0.75),
-  new THREE.Vector3(9.4, F, 0.6),
-  new THREE.Vector3(11.4, F, 1.1),
-  new THREE.Vector3(12.4, F, 1.15),
-  new THREE.Vector3(13.4, F, 0.9),
-]);
-// Between two stations the camera rides along the cable carrying the signal.
-const TRANSIT: Record<number, THREE.CatmullRomCurve3> = { 1: FIELD_TO_CORE, 2: CORE_TO_OPERATORS };
-const CHASE_OFFSET = new THREE.Vector3(-0.6, 1.6, 3.4);
+type StationProps = Pick<JourneyProps, "progress" | "activeStep">;
 
-// Keyframe 0 is the overview; keyframes 1..3 frame each station in story order.
-// Subjects sit right of centre: the step text covers the left of the screen.
-const KEYFRAMES = [
-  { position: [6.2, 9.5, 21.5], target: [6.2, -1.6, 0] },
-  { position: [-3.4, 2.1, 9.8], target: [-0.4, 0, 0] },
-  { position: [9.6, 1.5, 5.6], target: [6.3, -0.1, -1.1] },
-  { position: [12.4, 1.2, 6.4], target: [13.1, -0.1, 0] },
-].map((k) => ({ position: new THREE.Vector3(...k.position), target: new THREE.Vector3(...k.target) }));
-
-// Holds the camera on each keyframe for part of the scroll, so text can be read.
-function keyframeAt(progress: number) {
-  const t = THREE.MathUtils.clamp(progress, 0, 1) * (KEYFRAMES.length - 1);
-  const index = Math.min(Math.floor(t), KEYFRAMES.length - 2);
-  const local = THREE.MathUtils.smoothstep(THREE.MathUtils.clamp((t - index - 0.2) / 0.6, 0, 1), 0, 1);
-  return { index, from: KEYFRAMES[index], to: KEYFRAMES[index + 1], k: local };
-}
-
-function CameraRig({ progress }: { progress: MotionValue<number> }) {
-  const { camera } = useThree();
-  const target = useRef(new THREE.Vector3());
-  const desired = useRef({ position: new THREE.Vector3(), target: new THREE.Vector3() });
-  const chase = useRef({ point: new THREE.Vector3(), position: new THREE.Vector3() });
-
-  useFrame((_, delta) => {
-    const { index, from, to, k } = keyframeAt(progress.get());
-    desired.current.position.lerpVectors(from.position, to.position, k);
-    desired.current.target.lerpVectors(from.target, to.target, k);
-    const curve = TRANSIT[index];
-    if (curve) {
-      const pull = Math.sin(Math.PI * k);
-      curve.getPointAt(k, chase.current.point);
-      chase.current.position.copy(chase.current.point).add(CHASE_OFFSET);
-      desired.current.target.lerp(chase.current.point, pull);
-      desired.current.position.lerp(chase.current.position, pull);
+function useModel(source: THREE.Object3D) {
+  const instance = useMemo(() => {
+    const object = source.clone(true);
+    const materials = new Map<string, THREE.MeshStandardMaterial>();
+    function local(material: THREE.MeshStandardMaterial) {
+      let copy = materials.get(material.name);
+      if (!copy) {
+        copy = material.clone();
+        materials.set(material.name, copy);
+      }
+      return copy;
     }
-    // Damping smooths out wheel steps without lagging behind the scroll.
-    const ease = 1 - Math.exp(-delta * 6);
-    camera.position.lerp(desired.current.position, ease);
-    target.current.lerp(desired.current.target, ease);
-    camera.lookAt(target.current);
-  });
-  return null;
-}
-
-// One diorama from the sets file, with its own copy of the plinth glow so each station lights up alone.
-function useSet(name: "Field" | "Core" | "Operators") {
-  const { nodes } = useGLTF(SETS_PATH);
-  return useMemo(() => {
-    const set = nodes[name].clone(true);
-    let glow: THREE.MeshStandardMaterial | null = null;
-    set.traverse((node) => {
-      const mesh = node as THREE.Mesh;
-      if (!mesh.isMesh) return;
-      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-      const swapped = materials.map((material) => {
-        if (material.name !== "Edge_Glow") return material;
-        glow ??= (material as THREE.MeshStandardMaterial).clone();
-        return glow;
-      });
-      mesh.material = Array.isArray(mesh.material) ? swapped : swapped[0];
+    object.traverse((node) => {
+      if (!(node instanceof THREE.Mesh)) return;
+      node.material = Array.isArray(node.material) ? node.material.map(local) : local(node.material);
     });
-    return { set, glow: glow as THREE.MeshStandardMaterial | null };
-  }, [nodes, name]);
+    return { object, materials };
+  }, [source]);
+  useEffect(() => () => instance.materials.forEach((material) => material.dispose()), [instance]);
+  return instance;
 }
 
-function useGlow(glow: THREE.MeshStandardMaterial | null, lit: boolean) {
-  useFrame((_, delta) => {
+function illuminate(material: THREE.MeshStandardMaterial, strength: number) {
+  material.emissiveIntensity = strength;
+}
+
+function useSet(name: string, step: number, progress: MotionValue<number>) {
+  const { nodes } = useGLTF(SETS_PATH);
+  const { object, materials } = useModel(nodes[name]);
+  const glow = materials.get("Edge_Glow");
+  useFrame(() => {
     if (!glow) return;
-    const goal = lit ? 4 : 0.9;
-    glow.emissiveIntensity += (goal - glow.emissiveIntensity) * (1 - Math.exp(-delta * 4));
+    glow.emissive.copy(PRIMARY);
+    illuminate(glow, 0.85 + opacityAt(step, progress.get()) * 1.3);
   });
+  return object;
 }
 
-// Field: façade, sliding gate and the AXIS P1465-LE watching it. On detection the gate opens and the view cone turns red.
-function FieldStation({ lit, alarm }: { lit: boolean; alarm: boolean }) {
-  const { set, glow } = useSet("Field");
-  const { scene } = useGLTF(CAMERA_PATH);
-  // The hero on the same page renders this GLB too: a scene object can only live in one canvas.
-  const camera = useMemo(() => scene.clone(true), [scene]);
-  const gate = useMemo(() => {
-    const leaf = set.getObjectByName("Gate_Leaf");
-    return leaf ? { leaf, closedZ: leaf.position.z } : null;
-  }, [set]);
+function Field({ progress, activeStep }: StationProps) {
+  const set = useSet("Field", 1, progress);
+  const camera = useModel(useGLTF(CAMERA_PATH).scene);
   const cone = useRef<THREE.MeshBasicMaterial>(null);
   const spot = useRef<THREE.MeshBasicMaterial>(null);
-  useGlow(glow, lit);
-
-  const { mount, beam } = useMemo(() => {
-    const mountNode = set.getObjectByName("Camera_Mount")!;
-    const targetNode = set.getObjectByName("Camera_Target")!;
-    const lens = mountNode.position.clone().add(new THREE.Vector3(LENS.z, LENS.y, LENS.x).multiplyScalar(CAMERA_SCALE));
-    const aim = targetNode.position.clone();
-    const axis = lens.clone().sub(aim);
-    const length = axis.length();
+  const beam = useMemo(() => {
+    const gate = set.getObjectByName("Gate_Leaf")!;
+    const closed = gate.position.z;
+    const aim = set.getObjectByName("Camera_Target")!.position;
+    const axis = GLASS.clone().sub(aim);
     return {
-      mount: mountNode.position,
-      beam: {
-        length,
-        radius: length * 0.27,
-        aim,
-        center: lens.clone().add(aim).multiplyScalar(0.5),
-        quaternion: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis.normalize()),
-      },
+      slide(open: number) { gate.position.z = closed - open * 1.62; },
+      aim, length: axis.length(),
+      midpoint: GLASS.clone().lerp(aim, 0.5),
+      rotation: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis.normalize()),
     };
   }, [set]);
 
-  useFrame(({ clock }, delta) => {
-    const ease = 1 - Math.exp(-delta * 3);
-    if (gate) {
-      const goal = alarm ? gate.closedZ - 1.5 : gate.closedZ;
-      gate.leaf.position.z += (goal - gate.leaf.position.z) * ease;
-    }
-    const pulse = alarm ? 0.5 + 0.5 * Math.sin(clock.elapsedTime * 6) : 0;
-    [cone.current, spot.current].forEach((material, i) => {
-      if (!material) return;
-      material.color.lerp(alarm ? ALERT : PRIMARY, ease);
-      material.opacity = (i === 0 ? 0.1 : 0.22) + (lit ? 0.06 : 0) + pulse * 0.08;
-    });
+  useFrame(() => {
+    const p = progress.get();
+    const open = activeStep >= 1 ? gateAt(p) : 0;
+    beam.slide(open);
+    if (!cone.current || !spot.current) return;
+    const detected = ease(open, 0.04, 0.47);
+    const strength = 1 - ease(p, lens.start, lens.align);
+    cone.current.color.lerpColors(PRIMARY, ALERT, detected);
+    cone.current.opacity = strength * (0.14 + 0.09 * detected);
+    spot.current.color.copy(cone.current.color);
+    spot.current.opacity = strength * (0.22 + 0.14 * detected);
   });
 
   return (
-    <group position={[STATIONS.field.x, FLOOR, STATIONS.field.z]}>
+    <>
       <primitive object={set} />
-      {/* The model's lens looks down +Z: turned a quarter so it faces the gate, wall plate flush on the façade. */}
-      <group position={mount} rotation={[0, Math.PI / 2, 0]}>
-        <primitive object={camera} position={[0, 0, PLATE_BACK * CAMERA_SCALE]} scale={CAMERA_SCALE} />
+      <group position={MOUNT} rotation-y={Math.PI / 2}>
+        <primitive object={camera.object} position-z={PLATE * SCALE} scale={SCALE} />
       </group>
-      <mesh position={beam.center} quaternion={beam.quaternion}>
-        <coneGeometry args={[beam.radius, beam.length, 40, 1, true]} />
-        <meshBasicMaterial
-          blending={THREE.AdditiveBlending}
-          color={PRIMARY}
-          depthWrite={false}
-          opacity={0.1}
-          ref={cone}
-          side={THREE.DoubleSide}
-          toneMapped={false}
-          transparent
-        />
+      <group position={GLASS}>
+        <Optic progress={progress} radius={OPTIC_RADIUS} />
+      </group>
+      <mesh position={beam.midpoint} quaternion={beam.rotation}>
+        <coneGeometry args={[beam.length * 0.255, beam.length, 48, 1, true]} />
+        <meshBasicMaterial ref={cone} transparent toneMapped={false} depthWrite={false} blending={THREE.AdditiveBlending} />
       </mesh>
-      <mesh position={[beam.aim.x - 0.4, 0.03, beam.aim.z]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[0.9, 48]} />
-        <meshBasicMaterial blending={THREE.AdditiveBlending} color={PRIMARY} depthWrite={false} opacity={0.2} ref={spot} toneMapped={false} transparent />
+      <mesh position={[beam.aim.x - 0.48, 0.032, beam.aim.z]} rotation-x={-Math.PI / 2}>
+        <circleGeometry args={[0.87, 48]} />
+        <meshBasicMaterial ref={spot} transparent toneMapped={false} depthWrite={false} blending={THREE.AdditiveBlending} />
       </mesh>
-      <pointLight color="#ffb35c" decay={2} distance={7} intensity={5} position={[1.8, 3.3, -1.6]} />
-    </group>
+    </>
   );
 }
 
-function useMaterials(scene: THREE.Object3D, prefix: string) {
-  return useMemo(() => {
-    const found = new Map<string, THREE.MeshStandardMaterial>();
-    scene.traverse((node) => {
-      const mesh = node as THREE.Mesh;
-      if (!mesh.isMesh) return;
-      const material = mesh.material as THREE.MeshStandardMaterial;
-      if (material.name.startsWith(prefix)) found.set(material.name, material);
-    });
-    return [...found.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, material]) => material);
-  }, [scene, prefix]);
-}
-
-// Technical room: three racks (Blender, MCP) in their slots; the LED materials are shared by the clones.
-function CoreStation({ lit }: { lit: boolean }) {
-  const { set, glow } = useSet("Core");
-  const { scene } = useGLTF(RACK_PATH);
-  const leds = useMaterials(scene, "LED");
-  const racks = useMemo(
-    () =>
-      [0, 1, 2].map((i) => ({
-        model: scene.clone(true),
-        position: set.getObjectByName(`Rack_Slot_${i}`)!.position,
-      })),
-    [scene, set],
-  );
-  useGlow(glow, lit);
-
+function Rack({ position, index, progress }: { position: THREE.Vector3; index: number; progress: MotionValue<number> }) {
+  const { object, materials } = useModel(useGLTF(RACK_PATH).scene);
+  const leds = materials.get("LED")!;
+  const status = materials.get("LED_Status")!;
+  const glass = materials.get("Rack_Glass")!;
+  useEffect(() => { glass.setValues({ opacity: 0.13 }); }, [glass]);
   useFrame(({ clock }) => {
-    leds.forEach((material, i) => {
-      const blink = Math.sin(clock.elapsedTime * (3 + i * 2.3)) > -0.3 ? 1 : 0.15;
-      material.emissiveIntensity = (lit ? 6 : 2.5) * blink;
-    });
+    const p = progress.get();
+    const wave = ease(p, lens.reveal, rack.start) * 4 - index;
+    const power = Math.max(0, 1 - Math.abs(wave - 1));
+    illuminate(leds, 2 + 5 * power + 0.42 * Math.sin(clock.elapsedTime * 2 + index));
+    status.emissive.lerpColors(PRIMARY, ALERT, index === 1 ? ease(wave, 0.7, 1.5) : 0);
+    illuminate(status, 2 + 3 * power);
   });
+  return <primitive object={object} position={position} />;
+}
 
+function Core({ progress }: Pick<StationProps, "progress">) {
+  const set = useSet("Core", 2, progress);
   return (
-    <group position={[STATIONS.core.x, FLOOR, STATIONS.core.z]}>
+    <>
       <primitive object={set} />
-      {racks.map((rack, i) => (
-        <primitive key={i} object={rack.model} position={rack.position} />
+      {[0, 1, 2].map((index) => (
+        <Rack key={index} index={index} position={set.getObjectByName(`Rack_Slot_${index}`)!.position} progress={progress} />
       ))}
-      <pointLight color={PRIMARY} decay={2} distance={6} intensity={lit ? 9 : 4} position={[0, 2.2, 1.2]} />
-    </group>
+      <Processing progress={progress} />
+    </>
   );
 }
 
@@ -286,11 +189,11 @@ function useDetectionOverlay(label: string) {
     const y0 = t * canvas.height;
     const x1 = r * canvas.width;
     const y1 = b * canvas.height;
-    const arm = 34;
+    const arm = 47;
     ctx.strokeStyle = "#ef4444";
-    ctx.lineWidth = 6;
+    ctx.lineWidth = 10;
     ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
-    ctx.lineWidth = 12;
+    ctx.lineWidth = 19;
     ctx.beginPath();
     for (const [cx, cy, dx, dy] of [
       [x0, y0, 1, 1],
@@ -303,13 +206,15 @@ function useDetectionOverlay(label: string) {
       ctx.lineTo(cx, cy + dy * arm);
     }
     ctx.stroke();
-    ctx.font = "600 30px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.font = "700 50px ui-monospace, SFMono-Regular, Menlo, monospace";
     const text = label.toUpperCase();
-    const width = ctx.measureText(text).width + 32;
+    const width = Math.min(canvas.width - x0 - 20, ctx.measureText(text).width + 40);
     ctx.fillStyle = "#ef4444";
-    ctx.fillRect(x0, y0 - 52, width, 46);
+    ctx.fillRect(x0, y0 - 78, width, 78);
     ctx.fillStyle = "#ffffff";
-    ctx.fillText(text, x0 + 16, y0 - 18);
+    ctx.fillText(text, x0 + 20, y0 - 21, width - 40);
+    ctx.lineWidth = 12;
+    ctx.strokeRect(6, 6, canvas.width - 12, canvas.height - 12);
     const result = new THREE.CanvasTexture(canvas);
     result.colorSpace = THREE.SRGBColorSpace;
     return result;
@@ -318,208 +223,289 @@ function useDetectionOverlay(label: string) {
   return texture;
 }
 
-// The gate camera: paused on its first frame (a quiet feed) until the alarm, then played once and held.
-function useGateFeed(src: string, alarm: boolean) {
-  const texture = useVideoTexture(src, { start: false, loop: false, muted: true, playsInline: true, preload: "auto" });
-  const video = texture.image as HTMLVideoElement;
-
-  useEffect(() => {
-    // glTF UVs run top-down.
-    texture.flipY = false;
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.needsUpdate = true;
-  }, [texture]);
-
-  useEffect(() => {
-    if (alarm) {
-      video.currentTime = 0;
-      void video.play().catch(() => {});
-    } else {
+function followHold(video: HTMLVideoElement, progress: MotionValue<number>, active: boolean) {
+  let holding: boolean | undefined;
+  function sync() {
+    if (video.readyState < 1) return;
+    const next = progress.get() >= screen.stop;
+    if (next === holding) return;
+    holding = next;
+    if (!next) {
       video.pause();
-      // A seek presents a frame, so the screen is not blank before the first play.
+      // An explicit seek presents the quiet frame on inline iOS video.
       video.currentTime = 0.01;
+    } else if (active && !video.ended) {
+      void video.play().catch(() => {});
     }
-  }, [alarm, video]);
-
-  return { texture, video };
+  }
+  const unsubscribe = progress.on("change", sync);
+  video.addEventListener("loadedmetadata", sync);
+  sync();
+  return () => {
+    video.removeEventListener("loadedmetadata", sync);
+    unsubscribe();
+    video.pause();
+  };
 }
 
-function OperatorsStation({
-  lit,
-  alarm,
-  feed,
-  gateFeed,
-  detection,
-}: {
-  lit: boolean;
-  alarm: boolean;
-  feed: string;
-  gateFeed: string;
-  detection: string;
-}) {
-  const { set, glow } = useSet("Operators");
-  const { scene } = useGLTF(ROOM_PATH);
-  const screens = useMaterials(scene, "Screen_");
-  const feeds = useFeedTextures(feed);
-  const gate = useGateFeed(gateFeed, alarm);
-  const overlay = useDetectionOverlay(detection);
-  const veil = useRef<THREE.MeshBasicMaterial>(null);
-  const frame = useRef<THREE.MeshBasicMaterial>(null);
-  useGlow(glow, lit);
+function useFilm(src: string, progress: MotionValue<number>, active: boolean) {
+  const ref = useRef<THREE.MeshBasicMaterial>(null);
+  useEffect(() => {
+    const material = ref.current;
+    if (!material) return;
+    const video = document.createElement("video");
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = "auto";
+    video.defaultMuted = true;
+    const texture = new THREE.VideoTexture(video);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    material.map = texture;
+    material.needsUpdate = true;
+    const present = () => { texture.needsUpdate = true; };
+    video.addEventListener("seeked", present);
+    video.src = src;
+    return () => {
+      video.pause();
+      video.removeEventListener("seeked", present);
+      material.map = null;
+      texture.dispose();
+      video.removeAttribute("src");
+      video.load();
+    };
+  }, [src]);
 
   useEffect(() => {
-    screens.forEach((material, i) => {
-      const texture = i === ALARM_SCREEN ? gate.texture : feeds.get(i);
-      if (!texture) return;
-      material.emissiveMap = texture;
-      material.needsUpdate = true;
-    });
-  }, [screens, feeds, gate.texture]);
-
-  useFrame(({ clock }) => {
-    const pulse = (Math.sin(clock.elapsedTime * 7) + 1) / 2;
-    const detected = alarm && gate.video.currentTime >= DETECTION_AT;
-    screens.forEach((material, i) => {
-      material.emissive.copy(WHITE);
-      // The film is brighter than the still crops: toned down to sit with the rest of the wall.
-      material.emissiveIntensity = i === ALARM_SCREEN ? 0.8 : 1.05 + 0.1 * Math.sin(clock.elapsedTime * 0.8 + i * 1.7);
-    });
-    if (veil.current) veil.current.opacity = detected ? 0.04 + 0.08 * pulse : 0;
-    if (frame.current) frame.current.opacity = detected ? 0.55 + 0.45 * pulse : 0;
-  });
-
-  return (
-    <group position={[STATIONS.operators.x, FLOOR, STATIONS.operators.z]}>
-      <primitive object={set} />
-      <primitive object={scene} />
-      <mesh position={ALARM_SCREEN_CENTER}>
-        <planeGeometry args={ALARM_SCREEN_SIZE} />
-        <meshBasicMaterial color={ALERT} depthWrite={false} opacity={0} ref={veil} toneMapped={false} transparent />
-      </mesh>
-      <mesh position={[ALARM_SCREEN_CENTER[0], ALARM_SCREEN_CENTER[1], ALARM_SCREEN_CENTER[2] + 0.002]}>
-        <planeGeometry args={ALARM_SCREEN_SIZE} />
-        <meshBasicMaterial depthWrite={false} map={overlay} opacity={0} ref={frame} toneMapped={false} transparent />
-      </mesh>
-    </group>
-  );
+    const video = ref.current?.map?.image as HTMLVideoElement | undefined;
+    if (!video) return;
+    return followHold(video, progress, active);
+  }, [src, active, progress]);
+  return ref;
 }
 
-function SignalPath({ curve, active }: { curve: THREE.CatmullRomCurve3; active: boolean }) {
-  const pulses = useRef<THREE.Mesh[]>([]);
-  const tube = useMemo(() => new THREE.TubeGeometry(curve, 160, 0.03, 10, false), [curve]);
-
-  useFrame(({ clock }) => {
-    pulses.current.forEach((pulse, i) => {
-      if (!pulse) return;
-      const t = (clock.elapsedTime * (active ? 0.35 : 0.12) + i / pulses.current.length) % 1;
-      pulse.position.copy(curve.getPointAt(t));
-    });
+function prepareWall(screens: THREE.MeshStandardMaterial[], feeds: Map<number, THREE.Texture>) {
+  screens[4].visible = false;
+  feeds.forEach((texture, i) => {
+    screens[i].emissiveMap = texture;
+    screens[i].needsUpdate = true;
   });
-
-  return (
-    <group>
-      <mesh geometry={tube}>
-        <meshStandardMaterial color={PRIMARY} emissive={PRIMARY} emissiveIntensity={active ? 1.8 : 0.4} opacity={0.9} transparent />
-      </mesh>
-      {Array.from({ length: 6 }, (_, i) => (
-        <mesh
-          key={i}
-          ref={(mesh) => {
-            if (mesh) pulses.current[i] = mesh;
-          }}
-        >
-          <sphereGeometry args={[active ? 0.06 : 0.04, 12, 12]} />
-          <meshBasicMaterial color="#bfe7fb" toneMapped={false} />
-        </mesh>
-      ))}
-    </group>
-  );
+  for (const screen of screens) {
+    screen.emissive.setScalar(1);
+    screen.metalness = 0;
+    screen.roughness = 0.75;
+    screen.polygonOffset = true;
+    screen.polygonOffsetUnits = -8;
+  }
 }
 
-function Starfield() {
-  const geometry = useMemo(() => {
-    const points = new Float32Array(600 * 3);
-    for (let i = 0; i < points.length; i += 3) {
-      points[i] = (Math.random() - 0.3) * 50;
-      points[i + 1] = Math.random() * 18 - 2;
-      points[i + 2] = -Math.random() * 30 - 6;
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.BufferAttribute(points, 3));
-    return g;
+function ScreenSpill({ alarm }: { alarm: React.RefObject<THREE.MeshBasicMaterial | null> }) {
+  const falloff = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 128;
+    const ctx = canvas.getContext("2d")!;
+    const pool = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    pool.addColorStop(0, "white");
+    pool.addColorStop(0.52, "rgba(255,255,255,0.43)");
+    pool.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = pool;
+    ctx.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(canvas);
   }, []);
+  useEffect(() => () => falloff.dispose(), [falloff]);
+  const light = { map: falloff, transparent: true, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending } as const;
   return (
-    <points geometry={geometry}>
-      <pointsMaterial color="#81cff5" opacity={0.6} size={0.05} sizeAttenuation transparent />
-    </points>
+    <>
+      <mesh position={[0, 0.033, 1.24]} rotation-x={-Math.PI / 2}>
+        <planeGeometry args={[5, 3.9]} />
+        <meshBasicMaterial {...light} color={PRIMARY} opacity={0.33} />
+      </mesh>
+      <mesh position={[0, 0.764, 1.9]} rotation-x={-Math.PI / 2}>
+        <planeGeometry args={[2.38, 0.79]} />
+        <meshBasicMaterial {...light} color={PRIMARY} opacity={0.48} />
+      </mesh>
+      <mesh position={[0.08, 0.765, 1.94]} rotation-x={-Math.PI / 2}>
+        <planeGeometry args={[0.95, 0.7]} />
+        <meshBasicMaterial ref={alarm} {...light} color={ALERT} opacity={0} />
+      </mesh>
+    </>
   );
 }
 
-function Hotspot({ position, label, sublabel, visible }: { position: THREE.Vector3; label: string; sublabel?: string; visible: boolean }) {
+function Operators({ progress, active, feed, gateFeed, detection, spill }: JourneyProps & { spill: React.RefObject<THREE.PointLight | null> }) {
+  const set = useSet("Operators", 3, progress);
+  const { object, materials } = useModel(useGLTF(ROOM_PATH).scene);
+  const feeds = useFeedTextures(feed);
+  const display = useFilm(gateFeed, progress, active);
+  const overlay = useDetectionOverlay(detection);
+  const room = useRef<THREE.Group>(null);
+  const film = useRef<THREE.Mesh>(null);
+  const frame = useRef<THREE.Mesh>(null);
+  const pool = useRef<THREE.MeshBasicMaterial>(null);
+  const frameMaterial = useRef<THREE.MeshBasicMaterial>(null);
+  const screens = useMemo(() => Array.from({ length: 6 }, (_, i) => materials.get(`Screen_${i}`)!),
+    [materials]);
+
+  useEffect(() => {
+    prepareWall(screens, feeds);
+    return () => feeds.forEach((texture) => texture.dispose());
+  }, [feeds, screens]);
+
+  useFrame(({ clock, size }) => {
+    if (!room.current || !film.current || !frame.current || !frameMaterial.current) return;
+    const p = progress.get();
+    const virtual = p >= rack.reveal && p < screen.pull;
+    room.current.visible = !virtual;
+    // A window on the virtual side keeps the full camera feed visible through the plane crossing.
+    const distance = fillDistance(size.width / size.height);
+    film.current.position.z = virtual
+      ? PANEL.z + distance * ((p - screen.plane) / (screen.pull - screen.plane) - 1)
+      : PANEL.z;
+    const video = display.current?.map?.image as HTMLVideoElement | undefined;
+    if (!video || !Number.isFinite(video.duration)) return;
+    const lock = p >= screen.stop ? ease(video.currentTime, DETECTION_AT - 0.35, DETECTION_AT + 0.3) : 0;
+    if (spill.current) spill.current.intensity = 2.8 * lock;
+    if (pool.current) pool.current.opacity = 0.32 * lock;
+    frame.current.visible = lock > 0;
+    frame.current.scale.setScalar(1 + 0.035 * (1 - lock));
+    frameMaterial.current.opacity = lock;
+    for (let i = 0; i < screens.length; i++) {
+      illuminate(screens[i], 2.15 + 0.16 * Math.sin(clock.elapsedTime * 0.8 + i * 1.7));
+    }
+  });
+
+  return (
+    <>
+      <group ref={room}>
+        <primitive object={set} />
+        <primitive object={object} />
+        <mesh position={[0, PANEL.y, PANEL.z + 0.003]} ref={frame} visible={false}>
+          <planeGeometry args={ALARM_SCREEN_SIZE} />
+          <meshBasicMaterial ref={frameMaterial} map={overlay} toneMapped={false} transparent depthWrite={false} />
+        </mesh>
+        <ScreenSpill alarm={pool} />
+      </group>
+      <mesh position={PANEL} ref={film}>
+        <planeGeometry args={ALARM_SCREEN_SIZE} />
+        <meshBasicMaterial ref={display} color={[1.22, 1.22, 1.22]} toneMapped={false} />
+      </mesh>
+    </>
+  );
+}
+
+function Hotspot({ label, sublabel, position, index, progress, above }: HotspotLabel & {
+  position: [number, number, number]; index: number; progress: MotionValue<number>; above?: boolean;
+}) {
+  const element = useRef<HTMLDivElement>(null);
+  useFrame(() => {
+    if (!element.current) return;
+    const opacity = opacityAt(index, progress.get());
+    const style = element.current.style;
+    if (Number(style.opacity) !== opacity) style.opacity = String(opacity);
+  });
   return (
     <Html position={position} style={{ pointerEvents: "none" }} zIndexRange={[10, 0]}>
-      <div
-        className="flex items-center gap-3 transition-all duration-500"
-        style={{ opacity: visible ? 1 : 0, transform: `translate(-20px, -20px) scale(${visible ? 1 : 0.9})` }}
-      >
-        <span className="h-10 w-10 flex-none rounded-full border border-white/80 shadow-[0_0_24px_rgba(54,164,217,0.6)]" />
-        <span className="hidden h-px w-10 bg-white/60 sm:block" />
-        <span className="hidden w-[220px] rounded-md bg-[#0b1220]/70 px-3 py-2 font-mono text-[11px] uppercase leading-5 tracking-[0.2em] text-white backdrop-blur-sm sm:block">
+      <div ref={element} className={above
+        ? "flex -translate-x-1/2 -translate-y-[calc(100%-12px)] flex-col-reverse items-center gap-1 opacity-0"
+        : index === 3
+        ? "flex -translate-x-[calc(100%-12px)] -translate-y-1/2 flex-row-reverse items-center gap-2 opacity-0"
+        : "flex -translate-x-3 -translate-y-1/2 items-center gap-2 opacity-0"}>
+        <span className="grid size-6 shrink-0 place-items-center rounded-full border border-white/80 shadow-[0_0_20px_#36a4d980]">
+          <span className="size-1.5 rounded-full bg-white" />
+        </span>
+        <span className={above ? "hidden h-3 w-px bg-white/60 sm:block" : "hidden h-px w-6 bg-white/60 sm:block"} />
+        <span className="hidden w-[min(17vw,220px)] border-l border-primary bg-[#0b1220]/85 px-3 py-2 font-mono text-[11px] uppercase leading-5 tracking-[0.14em] text-white sm:block">
           {label}
-          {sublabel && <span className="mt-1 block text-[10px] text-white/60">{sublabel}</span>}
+          {sublabel && <span className="mt-1 block text-[10px] text-white/65">{sublabel}</span>}
         </span>
       </div>
     </Html>
   );
 }
 
-export type HotspotLabel = { label: string; sublabel?: string };
+function Stage(props: JourneyProps & { light: boolean }) {
+  const { progress, hotspots } = props;
+  const { width, height } = useThree((state) => state.size);
+  const positions = useMemo(() => layout(width / height, width), [width, height]);
+  const path = useMemo(() => makePath(positions), [positions]);
+  const field = useRef<THREE.Group>(null);
+  const core = useRef<THREE.Group>(null);
+  const operators = useRef<THREE.Group>(null);
+  const ground = useRef<THREE.Group>(null);
+  const spill = useRef<THREE.PointLight>(null);
 
-type AlarmJourneySceneProps = {
-  progress: MotionValue<number>;
-  activeStep: number;
-  hotspots: [HotspotLabel, HotspotLabel, HotspotLabel];
-  feed: string;
-  gateFeed: string;
-  detection: string;
-  /** Render only while the section is on screen. */
-  active: boolean;
-};
+  useFrame(({ camera }) => {
+    const p = progress.get();
+    path(camera as THREE.PerspectiveCamera, p);
+    const overview = p < lens.inside;
+    const racks = p > lens.reveal && p < rack.inside;
+    const wall = p > rack.reveal;
+    if (ground.current) ground.current.visible = overview || racks || p >= screen.pull;
+    if (field.current) field.current.visible = overview;
+    if (core.current) core.current.visible = overview || racks;
+    if (operators.current) operators.current.visible = overview || wall;
+  }, -1);
 
-const HOTSPOTS = [
-  new THREE.Vector3(-0.05, FLOOR + 2.7, 0.05),
-  new THREE.Vector3(7.68, FLOOR + 1.9, -0.9),
-  new THREE.Vector3(14.5, FLOOR + 1.24, 0.05),
-];
+  return (
+    <>
+      <group ref={ground}>
+        <Ground {...positions} progress={progress} />
+      </group>
+      {/* Outside the toggled groups: a change in light count recompiles every material mid-scroll. */}
+      <group position={positions.field}>
+        <pointLight color="#ffcc94" distance={5} intensity={6} position={[1.8, 3.28, -1.6]} />
+      </group>
+      <group position={positions.core}>
+        <pointLight color={PRIMARY} distance={5} intensity={7} position={[0, 2.38, 1.1]} />
+      </group>
+      <group position={positions.operators}>
+        <pointLight color={PRIMARY} distance={4} intensity={7.5} position={[-0.4, 1.65, 1.04]} />
+        <pointLight color={ALERT} distance={2.25} intensity={0} position={[0.26, 1.25, 1.39]} ref={spill} />
+      </group>
+      <group position={positions.field} ref={field}>
+        <Field {...props} />
+        <Hotspot {...hotspots[0]} position={[0.06, 2.74, 0.05]} index={1} progress={progress} />
+      </group>
+      <group position={positions.core} ref={core}>
+        <Core progress={progress} />
+        <Hotspot {...hotspots[1]} position={[0.69, 1.35, 0.09]} index={2} progress={progress} />
+      </group>
+      <group position={positions.operators} ref={operators}>
+        <Operators {...props} spill={spill} />
+        <Hotspot {...hotspots[2]} above={!positions.side} position={positions.side ? [-1.85, 1.71, 0.03] : [-0.95, 2.26, 0.03]} index={3} progress={progress} />
+      </group>
+      <Fibre field={positions.field} progress={progress} light={props.light} />
+    </>
+  );
+}
 
-export function AlarmJourneyScene({ progress, activeStep, hotspots, feed, gateFeed, detection, active }: AlarmJourneySceneProps) {
+const mobile = "(pointer: coarse), (width < 768px)";
+function listen(onChange: () => void) {
+  const query = window.matchMedia(mobile);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+export function AlarmJourneyScene(props: JourneyProps) {
   const [degraded, setDegraded] = useState(false);
+  const phone = useSyncExternalStore(listen, () => window.matchMedia(mobile).matches, () => true);
   return (
     <Canvas
-      camera={{ fov: 38, position: KEYFRAMES[0].position.toArray() }}
-      dpr={degraded ? 1 : [1, 1.6]}
-      frameloop={active ? "always" : "never"}
-      gl={{ antialias: true }}
+      onCreated={props.onReady}
+      camera={{ fov: 36, near: 0.001, far: 100 }}
+      dpr={degraded ? 1 : [1, phone ? 1.2 : 1.5]}
+      frameloop={props.active ? "always" : "never"}
+      gl={{ antialias: !phone, alpha: false }}
     >
       <PerformanceMonitor onDecline={() => setDegraded(true)} />
       <color args={[BACKGROUND]} attach="background" />
-      <fog args={[BACKGROUND, 14, 42]} attach="fog" />
-      <ambientLight intensity={0.5} />
-      <directionalLight intensity={1.6} position={[4, 9, 8]} />
-      <gridHelper args={[70, 70, "#1f3b57", "#132235"]} position={[7, FLOOR - 0.28, 0]} />
-      <Starfield />
+      <fog args={[BACKGROUND, 16, 58]} attach="fog" />
+      <hemisphereLight args={["#d8ebff", "#455879", 0.85]} />
+      <directionalLight color="#e2efff" intensity={2.2} position={[4, 9, 6]} />
+      <directionalLight color="#66c5ff" intensity={2.8} position={[-3, 5, -6]} />
       <Suspense fallback={null}>
-        <FieldStation alarm={activeStep >= 1} lit={activeStep === 1} />
-        <CoreStation lit={activeStep === 2} />
-        <OperatorsStation alarm={activeStep >= 3} detection={detection} feed={feed} gateFeed={gateFeed} lit={activeStep === 3} />
-        <Environment files="/novadis/hdri/potsdamer_platz_1k.hdr" environmentIntensity={0.9} />
+        <Stage {...props} light={phone || degraded} />
+        <Environment files="/novadis/hdri/potsdamer_platz_1k.hdr" environmentIntensity={0.68} />
       </Suspense>
-      <SignalPath active={activeStep >= 1} curve={FIELD_TO_CORE} />
-      <SignalPath active={activeStep >= 2} curve={CORE_TO_OPERATORS} />
-      {HOTSPOTS.map((position, i) => (
-        <Hotspot key={i} position={position} visible={activeStep === i + 1} {...hotspots[i]} />
-      ))}
-      <CameraRig progress={progress} />
     </Canvas>
   );
 }
