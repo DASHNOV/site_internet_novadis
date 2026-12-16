@@ -24,6 +24,8 @@ import { lidarChapter } from "@/data/lidar-walkthrough";
 import { amadeusConsole } from "@/data/amadeus-console";
 import { AmadeusConsole } from "@/components/amadeus/amadeus-console";
 import { AnalyticsScene } from "@/components/motion/analytics-scene";
+import { KeypadGlow } from "@/components/motion/keypad-glow";
+import { keypadAnimation } from "@/data/image-animations";
 import { analyticsScene } from "@/data/analytics-scene";
 
 // La visite LiDAR (Three.js, splats) ne se charge que sur sa page.
@@ -55,6 +57,7 @@ export default async function SolutionDetailPage({ params }: { params: Params })
   if (!solution) notFound();
   const isLidarPage = lidarChapter.slug === slug;
   const hasConsole = amadeusConsole.solutionSlug === slug;
+  const hasKeypad = keypadAnimation.solutionSlug === slug && keypadAnimation.imagePattern.test(solution.media.src);
 
   return (
     <main className="relative">
@@ -92,6 +95,7 @@ export default async function SolutionDetailPage({ params }: { params: Params })
             alt={solution.media.alt}
             className="aspect-[16/11]"
             kind={solution.media.kind}
+            overlay={hasKeypad && <KeypadGlow />}
             poster={solution.media.poster}
             src={solution.media.src}
           />

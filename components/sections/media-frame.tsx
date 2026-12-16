@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { LazyVideo } from "@/components/sections/lazy-video";
 
@@ -9,28 +10,33 @@ type MediaFrameProps = {
   className?: string;
   priority?: boolean;
   caption?: string;
+  /** Animated layer drawn over the media, inside its frame. */
+  overlay?: ReactNode;
 };
 
-export function MediaFrame({ kind, src, alt, poster, className, caption, priority }: MediaFrameProps) {
+export function MediaFrame({ kind, src, alt, poster, className, caption, priority, overlay }: MediaFrameProps) {
   const media =
     kind === "video" ? (
       <LazyVideo alt={alt} poster={poster} priority={priority} src={src} />
     ) : (
       <img alt={alt} className="h-full w-full object-cover" loading={priority ? undefined : "lazy"} src={src} />
     );
+  const frame = "relative overflow-hidden rounded-xl border border-hairline bg-background-elevated";
 
   if (!caption) {
     return (
-      <figure className={cn("overflow-hidden rounded-xl border border-hairline bg-background-elevated", className)}>
+      <figure className={cn(frame, className)}>
         {media}
+        {overlay}
       </figure>
     );
   }
 
   return (
     <figure>
-      <div className={cn("overflow-hidden rounded-xl border border-hairline bg-background-elevated", className)}>
+      <div className={cn(frame, className)}>
         {media}
+        {overlay}
       </div>
       <figcaption className="data-label mt-3">{caption}</figcaption>
     </figure>
