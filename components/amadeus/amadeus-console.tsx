@@ -14,7 +14,6 @@ const MIN_WIDTH = 1200;
 // Title, intro, console and caption fit together in the first screen of a desktop window.
 const HEIGHT = "clamp(480px, calc(100svh - 292px), 760px)";
 const SCALED_HEIGHT = 640;
-const MOBILE_MIN_SCALE = 0.62;
 const ALARM_ROWS = 6;
 const ALARM_CARD = { height: 91, gap: 7 };
 const ACCESS_CARD = { height: 84, gap: 8 };
@@ -79,10 +78,8 @@ function useScale(ref: React.RefObject<HTMLDivElement | null>) {
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
-    const observer = new ResizeObserver(([entry]) => {
-      const fit = entry.contentRect.width / MIN_WIDTH;
-      setScale(Math.min(1, Math.max(fit, entry.contentRect.width < 640 ? MOBILE_MIN_SCALE : fit)));
-    });
+    // On a phone too the whole screen fits the frame: a sideways-scrolling canvas read as a broken layout.
+    const observer = new ResizeObserver(([entry]) => setScale(Math.min(1, entry.contentRect.width / MIN_WIDTH)));
     observer.observe(node);
     return () => observer.disconnect();
   }, [ref]);
@@ -105,7 +102,6 @@ function useVisibleRows({ height, gap }: { height: number; gap: number }) {
 
 export function AmadeusConsole({ className }: { className?: string }) {
   const frameRef = useRef<HTMLDivElement>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
   const scale = useScale(frameRef);
   const inView = useInView(frameRef, { amount: 0.3 });
   const lite = useLiteMode();
@@ -127,13 +123,6 @@ export function AmadeusConsole({ className }: { className?: string }) {
     if (elapsed % ACCESS_EVERY === 0) setAccess((list) => nextAccess(list, elapsed / ACCESS_EVERY, toTime(START + elapsed)));
   }, [elapsed]);
 
-  // On a phone the canvas keeps a readable minimum size and scrolls sideways, starting on the plan.
-  useEffect(() => {
-    const node = scrollRef.current;
-    if (!node || !scale) return;
-    node.scrollLeft = Math.max(0, (node.scrollWidth - node.clientWidth) * 0.34);
-  }, [scale]);
-
   const symbolState = (symbol: ConsoleSymbol) => {
     const entries = alarms.filter((entry) => data.alarms[entry.alarm].symbol === symbol.id);
     if (entries.some((entry) => entry.status === "active")) return "alarm";
@@ -148,8 +137,7 @@ export function AmadeusConsole({ className }: { className?: string }) {
       <div ref={frameRef} className="w-full">
         <div
           aria-label={data.section.caption}
-          className="overflow-x-auto overflow-y-hidden rounded-xl border border-hairline bg-a8-workspace shadow-overlay [scrollbar-width:thin] sm:overflow-hidden"
-          ref={scrollRef}
+          className="overflow-hidden rounded-xl border border-hairline bg-a8-workspace shadow-overlay"
           role="img"
         >
           <div
