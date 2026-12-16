@@ -15,7 +15,8 @@
     "cms:seed": "tsx scripts/seed/export-content.ts && payload run scripts/cms-seed.ts --use-swc",
     "cms:sync-solutions": "tsx scripts/seed/export-content.ts && payload run scripts/cms-sync-solutions.ts --use-swc",
     "cms:replace-media": "tsx scripts/seed/export-content.ts && payload run scripts/cms-replace-solution-media.ts --use-swc",
-    "cms:replace-page-media": "tsx scripts/seed/export-content.ts && payload run scripts/cms-replace-page-media.ts --use-swc"
+    "cms:replace-page-media": "tsx scripts/seed/export-content.ts && payload run scripts/cms-replace-page-media.ts --use-swc",
+    "cms:sync-copy": "tsx scripts/seed/export-content.ts && payload run scripts/cms-sync-copy.ts --use-swc"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.92.0",

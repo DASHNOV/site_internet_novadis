@@ -156,8 +156,8 @@ export const servicesPage = {
     title: "Un modèle de delivery rigoureux pour les environnements de sûreté complexes",
     description:
       "Nos services couvrent l'ensemble du cycle de vie : audit, conception, déploiement, maintenance et formation. L'objectif : protéger la qualité de déploiement, limiter les surprises lors des mises en service et préserver la maintenabilité à long terme.",
-    mediaAlt: "Un technicien, de dos, met en service un coffret de contrôle d'accès",
-    mediaCaption: "Mise en service · contrôle d'accès",
+    mediaAlt: "Un technicien, de dos, relie son ordinateur portable à un contrôleur d'accès pour le paramétrer",
+    mediaCaption: "Paramétrage · contrôle d'accès",
   },
   deliverablesSuffix: "livrables",
   method: {

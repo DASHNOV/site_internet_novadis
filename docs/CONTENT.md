@@ -5,6 +5,21 @@
 
 ---
 
+## Point site avec Alexis (16/12/2026)
+
+```
+Chiffres clés     : « Protection des données » devient « Protection des données personnelles »
+                    (le RGPD ne porte que sur les données personnelles)
+Visuel /services  : Novadis ne câble pas : le technicien ne touche plus au câblage, il se raccorde
+                    au contrôleur pour le paramétrer (nouvelle image générée avec Codex)
+  Texte alternatif : « Un technicien, de dos, relie son ordinateur portable à un contrôleur d'accès
+                    pour le paramétrer »
+  Légende         : « Paramétrage · contrôle d'accès »
+```
+> Texte alternatif et légende du visuel /services rédigés d'après la remarque d'Alexis : à relire.
+
+---
+
 ## Maturité RGPD (mail d'Alexis, 11/12/2026)
 
 ```
@@ -689,7 +704,7 @@ fichiers tels quels, ou laisser entendre que les personnes visibles cautionnent 
 | `images/pages/a-propos.webp` | Hero /about | Générée par IA avec Gemini le 14/12/2026 — original dans `_sources/gemini/apropos-plan.png` (non versionné) | Conditions du générateur — **usage commercial à confirmer** |
 | `images/pages/contact.webp` | Hero /contact | Générée par IA avec Codex le 14/12/2026 — original dans `_sources/codex/contact-reunion.png` (non versionné) | Conditions du générateur — **usage commercial à confirmer** |
 | `images/solutions/protection-perimetrique.webp` | Solution Protection périmétrique | Générée par IA avec Codex le 14/12/2026 — original dans `_sources/codex/perimetre-barriere-lidar.png` (non versionné) | Conditions du générateur — **usage commercial à confirmer** |
-| `images/pages/services.webp` | Hero /services | Générée par IA avec Codex le 14/12/2026 — original dans `_sources/codex/services-coffret.png` (non versionné) | Conditions du générateur — **usage commercial à confirmer** |
+| `images/pages/services.webp` | Hero /services | Générée par IA avec Codex le 16/12/2026 — original dans `_sources/codex/services-raccordement.png` (non versionné) ; remplace `services-coffret.png` du 14/12/2026 | Conditions du générateur — **usage commercial à confirmer** |
 | `images/amadeus8/camera-cloture.webp` | Console Amadeus 8 (vignette caméra, Contrôle d'accès) | Recadrage de `_sources/codex/perimetre-barriere-lidar.png` (généré par IA avec Codex le 14/12/2026) | Conditions du générateur — **usage commercial à confirmer** |
 | `images/references/*.webp` (3 images) | Références phares (accueil, /references) | Générées par IA le 23/10/2026 (hôpital, établissement de prestige, site patrimonial) — étalonnage Novadis léger | Conditions du générateur — **usage commercial à confirmer** |
 | `videos/salle-supervision.mp4` + `images/stock/salle-supervision-poster.webp` | Solution Intégrations | Générée par IA avec Higgsfield le 13/10/2026 (image puis animation), montée en boucle de 7 s avec fondu — originaux dans `_sources/higgsfield/` (non versionné) | Conditions du plan Higgsfield — **usage commercial à confirmer** |
