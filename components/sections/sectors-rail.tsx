@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { motion, transform, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion, transform, useReducedMotion, useTransform } from "framer-motion";
 import { IconBadge } from "@/components/ui/icon-badge";
 import { cn } from "@/lib/utils";
+import { useSmoothScroll } from "@/components/motion/use-smooth-scroll";
 import { useSiteContent } from "@/components/content-provider";
 
 // From tablet up, vertical scroll drives the card rail sideways; the section is exactly as tall as
@@ -15,8 +16,7 @@ export function SectorsRail({ heading }: { heading: ReactNode }) {
   const [distance, setDistance] = useState(0);
   const [wide, setWide] = useState(false);
   const reduceMotion = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
-  // Function form: a plain range would be offloaded to a native scroll timeline that ignores clamping.
+  const scrollYProgress = useSmoothScroll(sectionRef, ["start start", "end end"]);
   const x = useTransform(scrollYProgress, (v) => transform(v, [0, 1], [0, -distance]));
 
   useEffect(() => {

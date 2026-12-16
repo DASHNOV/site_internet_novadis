@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { motion, transform, useInView, useMotionValueEvent, useScroll, useTransform, type MotionStyle } from "framer-motion";
+import { motion, transform, useInView, useMotionValueEvent, useTransform, type MotionStyle } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useSmoothScroll } from "@/components/motion/use-smooth-scroll";
 
 type Sequence = { frameCount: number; framePath: (index: number) => string };
 
@@ -22,7 +23,7 @@ export function useFrameSequence(
   const [loaded, setLoaded] = useState(false);
   const [frame, setFrame] = useState(0);
   const last = frameCount - 1;
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
+  const scrollYProgress = useSmoothScroll(sectionRef, ["start start", "end end"]);
   const frameProgress = useTransform(scrollYProgress, play, [0, 1], { clamp: true });
 
   const draw = (index: number) => {
