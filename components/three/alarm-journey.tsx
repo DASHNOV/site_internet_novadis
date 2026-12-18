@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   motion,
   useMotionValue,
@@ -113,12 +113,20 @@ export function AlarmJourney() {
   const reduced = useSyncExternalStore(listenMotion, () => window.matchMedia(motionPreference).matches, () => false);
   const [gl] = useState(() => typeof window !== "undefined" && hasHardwareWebgl());
   const hydrated = useSyncExternalStore(staticSubscription, () => true, () => false);
+  const [slow, setSlow] = useState<SlowSwitch | null>(null);
 
-  if (hydrated && (!gl || (mounted ? reduced : lite))) return <StaticJourney />;
-  return <InteractiveJourney onReady={onReady} />;
+  // The still section is far shorter than the scroll track: a visitor already inside lands at its start instead of further down the page.
+  useLayoutEffect(() => {
+    if (slow?.inside) window.scrollTo({ top: slow.top, behavior: "instant" });
+  }, [slow]);
+
+  if (hydrated && (!gl || slow || (mounted ? reduced : lite))) return <StaticJourney />;
+  return <InteractiveJourney onReady={onReady} onTooSlow={setSlow} />;
 }
 
-function InteractiveJourney({ onReady }: { onReady: () => void }) {
+type SlowSwitch = { top: number; inside: boolean };
+
+function InteractiveJourney({ onReady, onTooSlow }: { onReady: () => void; onTooSlow: (at: SlowSwitch) => void }) {
   const { alarmJourney, uiLabels } = useSiteContent();
   const steps = useSteps();
   const sectionRef = useRef<HTMLElement>(null);
@@ -131,6 +139,10 @@ function InteractiveJourney({ onReady }: { onReady: () => void }) {
   const [focusable, setFocusable] = useState(0);
   const { crossAt, hold } = alarmJourney;
   const timing = useMemo(() => ({ crossAt, hold }), [crossAt, hold]);
+  const tooSlow = useCallback(() => {
+    const box = sectionRef.current?.getBoundingClientRect();
+    if (box) onTooSlow({ top: box.top + window.scrollY, inside: box.top < 0 });
+  }, [onTooSlow]);
 
   useEffect(() => {
     let frame = 0;
@@ -170,6 +182,7 @@ function InteractiveJourney({ onReady }: { onReady: () => void }) {
           {near && (
             <AlarmJourneyScene
               onReady={onReady}
+              onTooSlow={tooSlow}
               active={onScreen}
               detection={alarmJourney.detection}
               feed={alarmJourney.feed}

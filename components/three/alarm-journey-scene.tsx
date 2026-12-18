@@ -37,6 +37,7 @@ type JourneyProps = {
   detection: string;
   active: boolean;
   onReady: () => void;
+  onTooSlow: () => void;
 };
 
 // The feed card pinned to the left of a piece of equipment; it shrinks into it when the camera dives in.
@@ -516,6 +517,35 @@ function listen(onChange: () => void) {
   return () => query.removeEventListener("change", onChange);
 }
 
+const MIN_FPS = 30;
+const WINDOW_S = 2;
+
+// Once the light version is on, a machine that still runs under 30 frames per second for two windows in a row gives up the scene.
+function SpeedFloor({ onTooSlow }: { onTooSlow: () => void }) {
+  const state = useRef({ start: 0, last: 0, frames: 0, strikes: 0, done: false });
+  useFrame(() => {
+    const s = state.current;
+    const now = performance.now() / 1000;
+    // A pause (scene off screen, hidden tab) is not slowness: the window starts again.
+    if (!s.start || now - s.last > 0.5) {
+      s.start = s.last = now;
+      s.frames = 0;
+      return;
+    }
+    s.last = now;
+    s.frames++;
+    if (now - s.start < WINDOW_S || s.done) return;
+    s.strikes = s.frames / (now - s.start) < MIN_FPS ? s.strikes + 1 : 0;
+    s.start = now;
+    s.frames = 0;
+    if (s.strikes >= 2) {
+      s.done = true;
+      onTooSlow();
+    }
+  });
+  return null;
+}
+
 export function AlarmJourneyScene(props: JourneyProps) {
   const [degraded, setDegraded] = useState(false);
   const phone = useSyncExternalStore(listen, () => window.matchMedia(mobile).matches, () => true);
@@ -528,6 +558,7 @@ export function AlarmJourneyScene(props: JourneyProps) {
       gl={{ antialias: !phone, alpha: false }}
     >
       <PerformanceMonitor onDecline={() => setDegraded(true)} />
+      {degraded && <SpeedFloor onTooSlow={props.onTooSlow} />}
       <color args={[BACKGROUND]} attach="background" />
       <fog args={[BACKGROUND, 16, 58]} attach="fog" />
       <hemisphereLight args={["#d8ebff", "#455879", 0.85]} />
