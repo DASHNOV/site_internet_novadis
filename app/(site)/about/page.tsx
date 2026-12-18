@@ -5,7 +5,6 @@ import { getSiteContent } from "@/lib/content/server";
 import { CtaBanner } from "@/components/sections/cta-banner";
 import { MediaFrame } from "@/components/sections/media-frame";
 import { PageHero } from "@/components/sections/page-hero";
-import { PlanSketch } from "@/components/motion/plan-sketch";
 import { PartnerCloud } from "@/components/sections/partner-cloud";
 import { PartnerLogos } from "@/components/sections/partner-logos";
 import { Reveal } from "@/components/motion/reveal";
@@ -34,9 +33,10 @@ export default async function AboutPage() {
           alt={copy.hero.mediaAlt}
           caption={copy.hero.mediaCaption}
           className="aspect-[16/11]"
-          kind="image"
-          overlay={<PlanSketch />}
-          src={mediaLibrary.pageAbout}
+          kind="video"
+          loop={false}
+          poster={mediaLibrary.pageAboutPoster}
+          src={mediaLibrary.pageAboutVideo}
         />
       </PageHero>
 

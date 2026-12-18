@@ -16,17 +16,3 @@ export const keypadAnimation = {
   led: { x: 481, y: 331 },
   screen: { x: 515, y: 305, width: 135, height: 61 },
 };
-
-export const planAnimation = {
-  size: { width: 1248, height: 832 },
-  // La feuille est vue en perspective : les caméras sont tracées dans le repère du plan (origine au coin gauche,
-  // axes le long des deux murs principaux), puis projetées sur la photo par cette matrice.
-  plane: [0.852, -0.523, 0.913, 0.409, 265, 515],
-  // Position dans le repère du plan, direction du champ de vision en degrés, portée.
-  cameras: [
-    { x: 25, y: 30, aim: 45, reach: 75 },
-    { x: 330, y: 75, aim: 100, reach: 58 },
-    { x: 150, y: 330, aim: -50, reach: 75 },
-    { x: 425, y: 335, aim: -130, reach: 68 },
-  ],
-};

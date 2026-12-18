@@ -92,6 +92,9 @@ export const mediaLibrary = {
   solutionPerimeter: "/novadis/images/solutions/protection-perimetrique.webp",
   pageServices: "/novadis/images/pages/services.webp",
   pageAbout: "/novadis/images/pages/a-propos.webp",
+  // Animée avec Gemini (Veo) à partir de l'image ci-dessus : la main écrit le repère de la caméra C1
+  pageAboutVideo: "/novadis/videos/a-propos-plan.mp4",
+  pageAboutPoster: "/novadis/images/pages/a-propos-poster.webp",
   pageContact: "/novadis/images/pages/contact.webp",
   topicNis2: "/novadis/images/pages/nis2.webp",
   // Images produits spécifiques Novadis

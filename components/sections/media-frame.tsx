@@ -7,6 +7,8 @@ type MediaFrameProps = {
   src: string;
   alt: string;
   poster?: string;
+  /** Play the video once and stay on its last frame. */
+  loop?: boolean;
   className?: string;
   priority?: boolean;
   caption?: string;
@@ -14,10 +16,10 @@ type MediaFrameProps = {
   overlay?: ReactNode;
 };
 
-export function MediaFrame({ kind, src, alt, poster, className, caption, priority, overlay }: MediaFrameProps) {
+export function MediaFrame({ kind, src, alt, poster, loop, className, caption, priority, overlay }: MediaFrameProps) {
   const media =
     kind === "video" ? (
-      <LazyVideo alt={alt} poster={poster} priority={priority} src={src} />
+      <LazyVideo alt={alt} loop={loop} poster={poster} priority={priority} src={src} />
     ) : (
       <img alt={alt} className="h-full w-full object-cover" loading={priority ? undefined : "lazy"} src={src} />
     );
