@@ -1,5 +1,4 @@
 import { aboutPage, parentGroupUrl } from "@/data/pages";
-import { lidarChapter } from "@/data/lidar-walkthrough";
 import { cleanText } from "@/lib/content/stega";
 import { getPublishedContent } from "@/lib/content/server";
 import { siteDescription, siteUrl } from "@/lib/seo";
@@ -21,7 +20,6 @@ export async function GET() {
     "## Solutions",
     "",
     ...solutions.map((solution) => link(solution.title, `/solutions/${solution.slug}`, solution.summary)),
-    link(lidarChapter.title, `/solutions/${lidarChapter.slug}`),
     "",
     "## Secteurs",
     "",

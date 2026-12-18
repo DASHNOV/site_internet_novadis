@@ -42,9 +42,40 @@ async function fetchBuffer(url: string, onProgress?: (ratio: number) => void) {
   return out.buffer;
 }
 
+// Up to 0.2 m² (20 cells of 10 cm): above that, blocked islands are real furniture such as desks and tables.
+const MAX_SPECK_CELLS = 20;
+
+// Scan noise leaves blocked specks of a few cells in the middle of open floor: invisible in the scene, yet
+// enough to stop the visitor. Blocked islands that small are freed; walls and furniture stay.
+function removeSpecks(cells: Uint8Array, width: number) {
+  const seen = new Uint8Array(cells.length);
+  const stack: number[] = [];
+  const members: number[] = [];
+  for (let i = 0; i < cells.length; i++) {
+    if (cells[i] !== 1 || seen[i]) continue;
+    members.length = 0;
+    seen[i] = 1;
+    stack.push(i);
+    while (stack.length) {
+      const j = stack.pop()!;
+      members.push(j);
+      const x = j % width;
+      for (const k of [x > 0 ? j - 1 : -1, x < width - 1 ? j + 1 : -1, j - width, j + width]) {
+        if (k >= 0 && k < cells.length && cells[k] === 1 && !seen[k]) {
+          seen[k] = 1;
+          stack.push(k);
+        }
+      }
+    }
+    if (members.length <= MAX_SPECK_CELLS) for (const j of members) cells[j] = 0;
+  }
+}
+
 function parseGrid(buffer: ArrayBuffer): LidarGrid {
   const [width, height, cell, originX, originZ] = new Float32Array(buffer, 0, 5);
-  return { width, height, cell, originX, originZ, cells: new Uint8Array(buffer, 20) };
+  const cells = new Uint8Array(buffer, 20);
+  removeSpecks(cells, width);
+  return { width, height, cell, originX, originZ, cells };
 }
 
 function useCoarsePointer() {

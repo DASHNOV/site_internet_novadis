@@ -35,9 +35,17 @@ export type LidarLayout = {
 const FOV = 70;
 const WALK = 1.6;
 const RUN = 3.4;
-const RADIUS = 0.22;
+// Body radius. Scan noise narrows doorways to about 40 cm in the grid: at 22 cm only the 26 m² around the
+// starting point could be reached, at 18 cm 84 m² of the offices, through doorways only, never across a wall.
+const RADIUS = 0.18;
+// A blocked step is retried turned by up to 60° (and shortened by its cosine), so the visitor glides past
+// bumps in the scanned walls and door frames, while a wall walked into head-on still stops them.
+const DEFLECTIONS = [0.35, -0.35, 0.7, -0.7, 1.05, -1.05];
 const LOOK_SPEED = 0.0022;
 const PITCH_LIMIT = 1.35;
+// Chrome under pointer lock sometimes reports a single mousemove of several hundred pixels (first event after
+// locking, or a cursor warp on Windows): no hand moves that far between two events, so such a delta is dropped.
+const MAX_LOOK_STEP = 200;
 const COLORS = { clear: "#81cff5", prealarm: "#f59e0b", alarm: "#ef4444", night: "#0b1220" } as const;
 
 function zoneStateAt(layout: LidarLayout, x: number, z: number): ZoneState {
@@ -54,20 +62,46 @@ function zoneStateAt(layout: LidarLayout, x: number, z: number): ZoneState {
   return "clear";
 }
 
-function isBlocked(grid: LidarGrid, x: number, z: number) {
-  const cx = Math.floor((x - grid.originX) / grid.cell);
-  const cz = Math.floor((z - grid.originZ) / grid.cell);
-  if (cx < 0 || cz < 0 || cx >= grid.width || cz >= grid.height) return true;
-  return grid.cells[cz * grid.width + cx] === 1;
-}
-
+// The body is a disc tested against every grid cell it overlaps. Testing only a few points on its rim let it
+// sink into 10 cm bumps of the scanned walls, between two points, and stay wedged there.
 function collides(grid: LidarGrid, x: number, z: number) {
-  if (isBlocked(grid, x, z)) return true;
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    if (isBlocked(grid, x + Math.cos(a) * RADIUS, z + Math.sin(a) * RADIUS)) return true;
+  const { cell, originX, originZ, width, height, cells } = grid;
+  const x0 = Math.floor((x - RADIUS - originX) / cell);
+  const x1 = Math.floor((x + RADIUS - originX) / cell);
+  const z0 = Math.floor((z - RADIUS - originZ) / cell);
+  const z1 = Math.floor((z + RADIUS - originZ) / cell);
+  for (let cz = z0; cz <= z1; cz++) {
+    for (let cx = x0; cx <= x1; cx++) {
+      const inside = cx >= 0 && cz >= 0 && cx < width && cz < height;
+      if (inside && cells[cz * width + cx] !== 1) continue;
+      const nx = THREE.MathUtils.clamp(x, originX + cx * cell, originX + (cx + 1) * cell);
+      const nz = THREE.MathUtils.clamp(z, originZ + cz * cell, originZ + (cz + 1) * cell);
+      if ((nx - x) ** 2 + (nz - z) ** 2 < RADIUS * RADIUS) return true;
+    }
   }
   return false;
+}
+
+function move(grid: LidarGrid, p: { x: number; z: number }, dx: number, dz: number) {
+  if (!collides(grid, p.x + dx, p.z + dz)) {
+    p.x += dx;
+    p.z += dz;
+    return;
+  }
+  for (const angle of DEFLECTIONS) {
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    const mx = (dx * cos - dz * sin) * cos;
+    const mz = (dx * sin + dz * cos) * cos;
+    if (!collides(grid, p.x + mx, p.z + mz)) {
+      p.x += mx;
+      p.z += mz;
+      return;
+    }
+  }
+  // Axis by axis, so walking into a wall at an angle slides along it.
+  if (!collides(grid, p.x + dx, p.z)) p.x += dx;
+  if (!collides(grid, p.x, p.z + dz)) p.z += dz;
 }
 
 // Photorealistic capture of the offices (Gaussian splats from the scanner's LCC2 export). The files
@@ -361,15 +395,26 @@ function Player({
   useEffect(() => {
     const canvas = gl.domElement;
     const locked = () => document.pointerLockElement === canvas;
+    let skipNext = false;
     const onClick = () => {
-      if (!coarse && !locked()) canvas.requestPointerLock?.();
+      if (coarse || locked()) return;
+      // Raw mouse input avoids the OS acceleration and the delta spikes; browsers without it reject, then lock plainly.
+      Promise.resolve(canvas.requestPointerLock?.({ unadjustedMovement: true }))
+        .catch(() => canvas.requestPointerLock?.())
+        .catch(() => undefined);
     };
     const onLock = () => {
       if (!locked()) keys.current.clear();
+      skipNext = locked();
       onLockChange(locked());
     };
     const onMouse = (e: MouseEvent) => {
       if (!locked()) return;
+      if (skipNext) {
+        skipNext = false;
+        return;
+      }
+      if (Math.abs(e.movementX) > MAX_LOOK_STEP || Math.abs(e.movementY) > MAX_LOOK_STEP) return;
       look.current.yaw -= e.movementX * LOOK_SPEED;
       look.current.pitch = THREE.MathUtils.clamp(look.current.pitch - e.movementY * LOOK_SPEED, -PITCH_LIMIT, PITCH_LIMIT);
     };
@@ -442,9 +487,7 @@ function Player({
     const dx = (-Math.sin(yaw) * forward + Math.cos(yaw) * strafe) * speed * dt;
     const dz = (-Math.cos(yaw) * forward - Math.sin(yaw) * strafe) * speed * dt;
     const p = position.current;
-    // Axis by axis, so walking into a wall at an angle slides along it.
-    if (dx && !collides(grid, p.x + dx, p.z)) p.x += dx;
-    if (dz && !collides(grid, p.x, p.z + dz)) p.z += dz;
+    if (dx || dz) move(grid, p, dx, dz);
 
     const moving = length > 0.05;
     bob.current = moving ? bob.current + dt * speed * 5 : bob.current * (1 - Math.min(1, dt * 6));

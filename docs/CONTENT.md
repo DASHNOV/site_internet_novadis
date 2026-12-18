@@ -606,7 +606,12 @@ Visuel     : barrière hyperfréquence et LiDAR côté intérieur de la clôture
 >   via modules RIO et placées sur les plans Amadeus. Sources : ENCYCLOPEDIE/CIAS, devis DE31694 (Grandes Serres).
 > Reste à fournir : un visuel produit pour remplacer la photo libre de droit.
 
-Bloc vers la sous-page LiDAR :
+> 18/12/2026 — Bloc et sous-page LiDAR retirés à la demande de Rémy : la visite 3D Octave Coda Spatial
+> (section « Entrez dans nos bureaux, scannés au LiDAR », ancre #coda-spatial) est intégrée directement à
+> cette fiche, sous le visuel. /solutions/lidar-3d redirige vers /solutions/protection-perimetrique#coda-spatial.
+> Les textes de la fiche LiDAR (titre, intro, contexte, réponse, bénéfices…) ne sont plus affichés.
+
+Ancien bloc vers la sous-page LiDAR (retiré le 18/12/2026) :
 ```
 Titre      : Octave Coda Spatial, en visite libre
 Texte      : Coda Spatial suit l'intrus dans tout le volume de la zone, bien après la clôture. Parcourez nos
@@ -620,6 +625,9 @@ Retour     : la page LiDAR ramène à cette fiche (« Retour à la protection p�
 ---
 
 ## Solution Détection LiDAR 3D — Octave Coda Spatial (/solutions/lidar-3d)
+
+> 18/12/2026 — Page retirée : seule la visite 3D est conservée, intégrée à la fiche Protection
+> périmétrique (voir plus haut). Les textes de fiche ci-dessous ne sont plus affichés.
 
 > Publiée le 24/11/2026 (décision de Rémy, qui lève la règle « strictement locale » du 20/10/2026).
 > Sous-page du chapitre Protection périmétrique : absente du menu et de la liste des solutions, présente

@@ -2,7 +2,6 @@
 // sans changer de forme. Les réglages techniques (coordonnées, films, modèles 3D) restent ceux de data/site.ts.
 // Isomorphe : utilisé par les pages serveur et par le contexte des composants client.
 import { Mail, MapPin, Phone } from "lucide-react";
-import { lidarSolutions } from "@/data/lidar-walkthrough";
 import type { AccentText } from "@/data/pages";
 import type { FeaturedReference } from "@/data/references";
 import type { Sector } from "@/data/sectors";
@@ -61,7 +60,7 @@ export function buildSiteContent(raw: CmsRaw) {
   const { home, solutionsPage, sectorsPage, servicesPage, referencesPage, aboutPage, contactPage, common, demos } =
     raw.globals;
 
-  const cmsSolutions: Solution[] = raw.solutions.map((doc) => ({
+  const solutions: Solution[] = raw.solutions.map((doc) => ({
     slug: doc.slug,
     title: doc.title,
     shortTitle: doc.shortTitle,
@@ -79,11 +78,7 @@ export function buildSiteContent(raw: CmsRaw) {
         ? { kind: "video", src: doc.media.video ?? "", poster: text(doc.media.poster), alt: doc.media.alt }
         : { kind: "image", src: url(doc.media.image), alt: doc.media.alt },
   }));
-  // Sous-pages hors CMS (la fiche LiDAR) : ouvertes depuis leur fiche parente, absentes du menu et de la liste.
-  const known = new Set(cmsSolutions.map((solution) => solution.slug));
-  const subPages = lidarSolutions.filter((solution) => !known.has(solution.slug));
-  const solutions = cmsSolutions;
-  const getSolution = (slug: string) => [...cmsSolutions, ...subPages].find((solution) => solution.slug === slug);
+  const getSolution = (slug: string) => solutions.find((solution) => solution.slug === slug);
 
   const industries: Industry[] = raw.sectors.map((doc) => ({
     slug: doc.slug,

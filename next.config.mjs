@@ -62,7 +62,11 @@ const nextConfig = {
     agentUpgrade: "security",
   },
   async redirects() {
-    return Object.entries(oldSite).map(([source, destination]) => ({ source, destination, permanent: true }));
+    return [
+      ...Object.entries(oldSite).map(([source, destination]) => ({ source, destination, permanent: true })),
+      // La visite LiDAR a quitté sa sous-page le 18/12/2026 pour la fiche Protection périmétrique (data/lidar-walkthrough.ts).
+      { source: "/solutions/lidar-3d", destination: "/solutions/protection-perimetrique#coda-spatial", permanent: true },
+    ];
   },
   async headers() {
     return [

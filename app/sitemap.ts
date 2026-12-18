@@ -1,5 +1,4 @@
 import type { MetadataRoute } from "next";
-import { lidarChapter } from "@/data/lidar-walkthrough";
 import { getPublishedContent } from "@/lib/content/server";
 import { siteUrl } from "@/lib/seo";
 
@@ -9,7 +8,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticRoutes = ["", ...navItems.map((item) => item.href), "/certifications", "/legal", "/privacy"].map((path) => ({ url: `${siteUrl}${path}` }));
 
-  const solutionRoutes = [...solutions.map((solution) => solution.slug), lidarChapter.slug].map((slug) => ({ url: `${siteUrl}/solutions/${slug}` }));
+  const solutionRoutes = solutions.map((solution) => ({ url: `${siteUrl}/solutions/${solution.slug}` }));
 
   return [...staticRoutes, ...solutionRoutes];
 }
