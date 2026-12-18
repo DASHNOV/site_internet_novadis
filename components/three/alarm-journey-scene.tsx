@@ -517,27 +517,37 @@ function listen(onChange: () => void) {
   return () => query.removeEventListener("change", onChange);
 }
 
-const MIN_FPS = 30;
+// A 60 Hz screen often settles at exactly 30 frames per second (one frame every other refresh): that is smooth enough,
+// so the floor sits below it, at 24.
+const MAX_FRAME_S = 1 / 24;
 const WINDOW_S = 2;
+const WARMUP_S = 3;
 
-// Once the light version is on, a machine that still runs under 30 frames per second for two windows in a row gives up the scene.
+// Once the light version is on, a machine whose median frame stays over 1/24 s for two windows in a row gives up the scene.
+// The median ignores the few long frames of loading and shader compilation; the warm-up skips them altogether.
 function SpeedFloor({ onTooSlow }: { onTooSlow: () => void }) {
-  const state = useRef({ start: 0, last: 0, frames: 0, strikes: 0, done: false });
+  const state = useRef({ since: 0, start: 0, last: 0, strikes: 0, done: false, deltas: [] as number[] });
   useFrame(() => {
     const s = state.current;
     const now = performance.now() / 1000;
-    // A pause (scene off screen, hidden tab) is not slowness: the window starts again.
-    if (!s.start || now - s.last > 0.5) {
-      s.start = s.last = now;
-      s.frames = 0;
+    // A pause (scene off screen, hidden tab) is not slowness: the warm-up starts again.
+    if (!s.last || now - s.last > 0.5) {
+      s.since = s.last = now;
+      s.start = 0;
+      s.strikes = 0;
+      s.deltas.length = 0;
       return;
     }
+    const delta = now - s.last;
     s.last = now;
-    s.frames++;
-    if (now - s.start < WINDOW_S || s.done) return;
-    s.strikes = s.frames / (now - s.start) < MIN_FPS ? s.strikes + 1 : 0;
+    if (s.done || now - s.since < WARMUP_S) return;
+    if (!s.start) s.start = now;
+    s.deltas.push(delta);
+    if (now - s.start < WINDOW_S) return;
+    const sorted = s.deltas.sort((a, b) => a - b);
+    s.strikes = sorted[sorted.length >> 1] > MAX_FRAME_S ? s.strikes + 1 : 0;
     s.start = now;
-    s.frames = 0;
+    s.deltas.length = 0;
     if (s.strikes >= 2) {
       s.done = true;
       onTooSlow();
