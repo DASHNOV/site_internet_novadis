@@ -18,6 +18,7 @@ import { opacityAt, stepAt } from "./alarm-journey-timeline";
 import { FeedInTransit } from "./alarm-journey-feed";
 import { cn } from "@/lib/utils";
 import { useLiteMode } from "@/lib/use-lite-mode";
+import { hasHardwareWebgl } from "@/lib/webgl";
 
 const AlarmJourneyScene = dynamic(
   () => import("@/components/three/alarm-journey-scene").then((m) => m.AlarmJourneyScene),
@@ -31,15 +32,6 @@ function useSteps() {
     layerLabel: architectureLayers.find((layer) => layer.id === step.layer)?.label ?? "",
     solution: getSolution(step.slug)!,
   }));
-}
-
-function webglAvailable() {
-  try {
-    const canvas = document.createElement("canvas");
-    return !!canvas.getContext("webgl2");
-  } catch {
-    return false;
-  }
 }
 
 const staticSubscription = () => () => {};
@@ -119,7 +111,7 @@ export function AlarmJourney() {
   const onReady = useCallback(() => setMounted(true), []);
   const lite = useLiteMode();
   const reduced = useSyncExternalStore(listenMotion, () => window.matchMedia(motionPreference).matches, () => false);
-  const [gl] = useState(() => typeof window !== "undefined" && webglAvailable());
+  const [gl] = useState(() => typeof window !== "undefined" && hasHardwareWebgl());
   const hydrated = useSyncExternalStore(staticSubscription, () => true, () => false);
 
   if (hydrated && (!gl || (mounted ? reduced : lite))) return <StaticJourney />;
