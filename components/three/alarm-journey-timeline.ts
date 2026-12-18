@@ -46,6 +46,11 @@ export function feedTime(p: number, { hold }: FeedTiming) {
   return hold * ramp(p, feedWindow.start, feedWindow.end);
 }
 
+// The feed turns into bits as it enters the camera and stays digital through the fibre and the rack, up to the operators' screen.
+export function binaryAt(p: number) {
+  return ease(p, lens.start + 0.006, lens.start + 0.042) * (1 - ease(p, rack.reveal - 0.024, rack.reveal + 0.002));
+}
+
 // Scroll position at which the intruder crosses the gate in the feed: the detection fires there.
 export function crossingAt({ crossAt, hold }: FeedTiming) {
   return feedWindow.start + (crossAt / hold) * (feedWindow.end - feedWindow.start);

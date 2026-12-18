@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Html, PerformanceMonitor, useGLTF, useTexture } from "@react-three/drei";
 import type { MotionValue } from "framer-motion";
@@ -9,7 +9,7 @@ import { Fibre, Optic } from "./alarm-journey-fibre";
 import { Ground, Processing } from "./alarm-journey-lighting";
 import { GLASS, MOUNT, OPTIC_RADIUS, PANEL, PANEL_HEIGHT, PANEL_WIDTH, PLATE, SCALE, SLOT, fillDistance, layout, makePath } from "./alarm-journey-path";
 import { crossingAt, ease, feedWindow, lens, opacityAt, rack, screen, shots, type FeedTiming } from "./alarm-journey-timeline";
-import { FEED_WIDTH, FeedCard, type FeedFrames, type FeedProps } from "./alarm-journey-feed";
+import { FEED_WIDTH, FeedCard, type FeedFrames, type FeedProps, type FeedView } from "./alarm-journey-feed";
 
 const CAMERA_PATH = "/novadis/models/axis-p1465-le.glb";
 const SETS_PATH = "/novadis/models/alarm-journey-sets.glb";
@@ -44,21 +44,27 @@ function PinnedFeed({ anchor, show, dive, ...feed }: FeedProps & {
   anchor: THREE.Vector3; show: [number, number]; dive: [number, number];
 }) {
   const element = useRef<HTMLDivElement>(null);
+  const [showFrom, showTo] = show;
+  const [diveFrom, diveTo] = dive;
+  const view = useCallback<FeedView>((p) => ({
+    opacity: ease(p, showFrom, showTo) * (1 - ease(p, diveFrom + (diveTo - diveFrom) * 0.6, diveTo)),
+    scale: 1 - 0.88 * ease(p, diveFrom, diveTo),
+  }), [showFrom, showTo, diveFrom, diveTo]);
   useFrame(() => {
     if (!element.current) return;
     const p = feed.progress.get();
-    const into = ease(p, dive[0], dive[1]);
-    const opacity = ease(p, show[0], show[1]) * (1 - ease(p, dive[0] + (dive[1] - dive[0]) * 0.6, dive[1]));
+    const into = ease(p, diveFrom, diveTo);
+    const { opacity, scale } = view(p);
     const style = element.current.style;
     style.opacity = String(opacity);
     style.visibility = opacity > 0 ? "visible" : "hidden";
     const gap = 20 * (1 - into);
-    style.transform = `translate(calc(${-100 + 50 * into}% - ${gap}px), -50%) scale(${1 - 0.88 * into})`;
+    style.transform = `translate(calc(${-100 + 50 * into}% - ${gap}px), -50%) scale(${scale})`;
   });
   return (
     <Html position={anchor} style={{ pointerEvents: "none" }} zIndexRange={[9, 0]}>
       <div ref={element} style={{ width: FEED_WIDTH, opacity: 0, visibility: "hidden" }}>
-        <FeedCard {...feed} />
+        <FeedCard {...feed} view={view} />
       </div>
     </Html>
   );
